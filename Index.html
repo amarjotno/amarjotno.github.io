@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amar Jotno - Firebase Live Suite</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @keyframes status-pulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.7); }
+            50% { transform: scale(1.1); box-shadow: 0 0 0 10px rgba(79, 70, 229, 0); }
+        }
+        .active-glow { animation: status-pulse 2s infinite ease-in-out; }
+        @media print {
+            body { background: white; color: black; }
+            body * { visibility: hidden; }
+            #money-receipt-print, #money-receipt-print * { visibility: visible; }
+            #money-receipt-print { position: absolute; left: 0; top: 0; width: 100%; border: none; padding: 0; box-shadow: none; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- LOGIN SCREEN -->
+    <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-radial from-slate-900 via-indigo-950 to-black transition-all duration-500">
+        <div class="bg-white/10 backdrop-blur-xl p-8 rounded-3xl shadow-2xl max-w-md w-full border border-white/10 transform transition duration-500 hover:scale-[1.01]">
+            <div class="text-center mb-6">
+                <div class="inline-flex p-4 bg-indigo-500/20 text-indigo-400 rounded-2xl mb-3 border border-indigo-500/30 active-glow">
+                    <i class="fa-solid fa-heart-pulse fa-2x animate-pulse"></i>
+                </div>
+                <h2 class="text-3xl font-black tracking-wider text-white">AMAR JOTNO</h2>
+                <p class="text-xs text-indigo-300/70 font-medium mt-1">Live Database Connected Automation</p>
+            </div>
+            <form class="space-y-4">
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-indigo-200 mb-1">User ID / Patient ID</label>
+                    <input type="text" id="auth-id" placeholder="admin or p-101" class="w-full bg-white/5 border border-white/10 rounded-xl p-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:bg-white/10 transition">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-indigo-200 mb-1">Security Password</label>
+                    <input type="password" id="auth-pass" placeholder="••••••••" class="w-full bg-white/5 border border-white/10 rounded-xl p-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:bg-white/10 transition">
+                </div>
+                <button type="button" onclick="executeSmartLogin()" class="w-full bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white p-3 rounded-xl font-bold text-sm shadow-xl shadow-indigo-950/50 transition transform active:scale-95 duration-200">Unlock Dashboard</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN DASHBOARD -->
+    <div id="dashboard-screen" class="hidden min-h-screen flex flex-col bg-slate-50">
+        <header class="bg-white/80 backdrop-blur-md border-b border-slate-200/80 p-4 sticky top-0 z-50 shadow-xs">
+            <div class="max-w-7xl mx-auto flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="p-2 bg-indigo-600 text-white rounded-xl"><i class="fa-solid fa-house-medical"></i></div>
+                    <div>
+                        <h1 class="text-md font-black tracking-tight text-slate-900">AMAR JOTNO <span class="text-xs font-bold text-indigo-600 ml-1">CLINICAL V2</span></h1>
+                        <p class="text-[10px] text-slate-500 font-medium">Session: <span id="portal-mode-badge" class="text-indigo-600 font-bold">-</span></p>
+                    </div>
+                </div>
+                <button onclick="logout()" class="bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 text-xs px-3 py-2 rounded-xl font-bold transition-all duration-200 flex items-center gap-1">
+                    <i class="fa-solid fa-power-off text-[10px]"></i> Log Out
+                </button>
+            </div>
+        </header>
+
+        <main class="flex-1 p-4 lg:p-6 max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- LEFT PANEL: ADMIN INPUT WORKSPACE -->
+            <div id="admin-controls-area" class="lg:col-span-4 space-y-4">
+                <!-- Patient Dropdown Selector -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-2">
+                    <label class="text-[10px] font-black uppercase tracking-wider text-indigo-600 block"><i class="fa-solid fa-folder-open mr-1"></i> Quick Active File Switcher</label>
+                    <select id="active-dropdown" onchange="loadActivePatient(this.value)" class="w-full bg-slate-50 border border-slate-200 p-2.5 rounded-xl text-xs font-bold focus:outline-none focus:border-indigo-500 transition"></select>
+                </div>
+
+                <!-- Patient Admission / Registration Card -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-2">
+                    <h3 class="text-xs font-black uppercase text-slate-700 tracking-wide flex items-center gap-1"><i class="fa-solid fa-user-plus text-indigo-500"></i> Fresh Registration</h3>
+                    <form id="admission-form" class="space-y-2">
+                        <input type="text" id="adm-name" placeholder="Patient Full Name" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs focus:outline-none focus:border-indigo-500 font-medium">
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="number" id="adm-age" placeholder="Age" class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs focus:outline-none focus:border-indigo-500 font-medium">
+                            <input type="text" id="adm-phone" placeholder="Phone Number" class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs focus:outline-none focus:border-indigo-500 font-medium">
+                        </div>
+                        <input type="text" id="adm-address" placeholder="Patient Address / Village" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs focus:outline-none focus:border-indigo-500 font-medium">
+                        <input type="text" id="adm-doc" placeholder="Consultant / Ref. Doctor" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs focus:outline-none focus:border-indigo-500 font-medium">
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="number" id="adm-advance" placeholder="Advance Bill (৳)" class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs focus:outline-none focus:border-indigo-500 font-medium">
+                            <input type="text" id="adm-date" class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs text-slate-600 font-mono font-bold">
+                        </div>
+                        <div class="pt-1 border-t border-dashed border-slate-100">
+                            <label class="text-[9px] font-black text-indigo-600 uppercase block mb-1">Set Patient Login Password</label>
+                            <input type="text" id="adm-password" placeholder="Create Unique Password" class="w-full bg-indigo-50/50 border border-indigo-100 rounded-xl p-2.5 text-xs focus:outline-none focus:border-indigo-500 font-bold text-indigo-900">
+                        </div>
+                        <button type="button" onclick="admitPatient()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white p-2.5 rounded-xl font-bold text-xs shadow-xs transition duration-200">Secure Patient Register</button>
+                    </form>
+                </div>
+
+                <!-- Comprehensive Inputs Area -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+                    <h3 class="text-xs font-black uppercase text-slate-700 tracking-wide"><i class="fa-solid fa-gears text-indigo-500 mr-1"></i> Core Operational Inputs</h3>
+                    
+                    <!-- Pathology Core Input -->
+                    <div class="border-t border-slate-100 pt-3 space-y-2">
+                        <span class="text-[10px] font-black text-slate-400 block uppercase">1. Pathology Labs & Diagnostics</span>
+                        <div class="flex gap-1">
+                            <input type="text" id="test-name" placeholder="Test Name (e.g. CBC)" class="flex-1 bg-slate-50 border border-slate-200 p-2 rounded-lg text-xs focus:outline-none">
+                            <input type="number" id="test-charge" placeholder="Fee" class="w-16 bg-slate-50 border border-slate-200 p-2 rounded-lg text-xs focus:outline-none">
+                            <button type="button" onclick="addPathologyTest()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs px-2.5 rounded-lg font-bold transition">Inject</button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5 pt-1">
+                            <button onclick="updateReportStatus('Sample Collected')" class="bg-amber-500 hover:bg-amber-600 text-white text-[10px] p-2 rounded-lg font-bold transition">Sample Collected</button>
+                            <button onclick="updateReportStatus('On Test')" class="bg-blue-500 hover:bg-blue-600 text-white text-[10px] p-2 rounded-lg font-bold transition">On Test</button>
+                            <button onclick="updateReportStatus('Report Ready')" class="bg-purple-500 hover:bg-purple-600 text-white text-[10px] p-2 rounded-lg font-bold transition">Report Ready</button>
+                            <button onclick="updateReportStatus('Report Delivered')" class="bg-emerald-500 hover:bg-emerald-600 text-white text-[10px] p-2 rounded-lg font-bold transition">Delivered</button>
+                        </div>
+                    </div>
+
+                    <!-- Package System Core Input -->
+                    <div class="border-t border-slate-100 pt-3 space-y-2">
+                        <span class="text-[10px] font-black text-slate-400 block uppercase">2. Medical Care Package Assigner</span>
+                        <div class="flex gap-1">
+                            <select id="package-selector" onchange="autoFillPackageName()" class="flex-1 bg-slate-50 border border-slate-200 p-2 rounded-lg text-xs font-bold focus:outline-none">
+                                <option value="Custom">Custom Package Entry</option>
+                                <option value="3 Days Home Care Nursing Package">3 Days Package Plan</option>
+                                <option value="7 Days Home Care Nursing Package">7 Days Package Plan</option>
+                                <option value="30 Days Senior Care Package">30 Days Package Plan</option>
+                            </select>
+                            <input type="number" id="package-charge" placeholder="Price" class="w-20 bg-slate-50 border border-slate-200 p-2 rounded-lg text-xs focus:outline-none">
+                        </div>
+                        <input type="text" id="package-custom-name" placeholder="Package Custom Headline Note" class="w-full bg-slate-50 border border-slate-200 p-2 rounded-lg text-xs focus:outline-none">
+                        <button type="button" onclick="addPackageBill()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs p-2 rounded-lg font-bold transition">Deploy & Bill Package</button>
+                    </div>
+
+                    <!-- Medication / Injection Tracker Input -->
+                    <div class="border-t border-slate-100 pt-3 space-y-2">
+                        <span class="text-[10px] font-black text-slate-400 block uppercase">3. Medication administration logger</span>
+                        <input type="hidden" id="edit-med-id" value="">
+                        <input type="text" id="med-name" placeholder="Medicine / Injection Name" class="w-full bg-slate-50 border border-slate-200 p-2 rounded-lg text-xs focus:outline-none">
+                        <div class="grid grid-cols-3 gap-1">
+                            <input type="text" id="med-dose" placeholder="Dose" class="bg-slate-50 border border-slate-200 p-2 rounded-lg text-xs focus:outline-none">
+                            <input type="text" id="med-route" placeholder="Route" class="bg-slate-50 border border-slate-200 p-2 rounded-lg text-xs focus:outline-none">
+                            <input type="number" id="med-charge" placeholder="Push Fee" class="bg-slate-50 border border-slate-200 p-2 rounded-lg text-xs focus:outline-none">
+                        </div>
+                        <div class="grid grid-cols-2 gap-1">
+                            <input type="text" id="med-nurse" placeholder="Duty Nurse Name" class="bg-slate-50 border border-slate-200 p-2 rounded-lg text-xs focus:outline-none">
+                            <input type="text" id="med-time" class="bg-slate-50 border border-slate-200 p-2 rounded-lg text-xs focus:outline-none font-mono">
+                        </div>
+                        <button type="button" id="med-submit-btn" onclick="logMedicationPush()" class="w-full bg-slate-900 hover:bg-black text-white text-xs p-2 rounded-lg font-bold transition">Log Injection Event</button>
+                    </div>
+
+                    <!-- Discount Control Panel Section -->
+                    <div class="border-t border-slate-100 pt-3 space-y-1.5">
+                        <span class="text-[10px] font-black text-slate-400 block uppercase">4. Invoice Settlement Discount (৳)</span>
+                        <div class="flex gap-2">
+                            <input type="number" id="bill-discount-input" oninput="applyLiveDiscount(this.value)" placeholder="Discount Amount (৳)" class="flex-1 bg-rose-50/50 border border-rose-200 p-2.5 rounded-xl text-xs font-mono font-bold focus:outline-none focus:border-rose-500 text-rose-700">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL: DYNAMIC RE-FITTED MULTI WORKSPACE TABS -->
+            <div id="workspace-area" class="lg:col-span-8 space-y-4">
+                
+                <!-- TOP PATIENT MASTER CONSOLE -->
+                <div class="bg-gradient-to-br from-slate-900 via-slate-950 to-indigo-950 p-6 rounded-2xl text-white shadow-xl space-y-4 relative overflow-hidden transform transition duration-300">
+                    <div class="absolute -right-10 -top-10 text-white/5 text-9xl pointer-events-none"><i class="fa-solid fa-heart-pulse"></i></div>
+                    <div class="flex justify-between items-start relative z-10">
+                        <div>
+                            <span class="bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-[9px] font-black uppercase px-2.5 py-0.5 rounded-full tracking-wider">Active Healthcare Record Board</span>
+                            <h2 id="patient-profile-name" class="text-2xl font-black mt-1 tracking-tight text-white">-</h2>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-slate-400 text-[10px] font-bold uppercase block">Patient Folder ID</span>
+                            <span id="patient-profile-id" class="text-md font-mono font-black text-indigo-400 tracking-wider">-</span>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-4 pt-3 text-xs border-t border-white/10 relative z-10 font-medium">
+                        <div><span class="text-slate-400 block text-[10px] uppercase font-bold">Age</span><strong id="patient-profile-age" class="text-white text-sm font-bold">-</strong></div>
+                        <div><span class="text-slate-400 block text-[10px] uppercase font-bold">Contact No</span><strong id="patient-profile-phone" class="text-white text-sm font-bold">-</strong></div>
+                        <div><span class="text-slate-400 block text-[10px] uppercase font-bold">Address</span><strong id="patient-profile-address" class="text-white text-xs font-bold">-</strong></div>
+                        <div><span class="text-slate-400 block text-[10px] uppercase font-bold">Ref. Doctor</span><strong id="patient-profile-doc" class="text-indigo-200 text-xs font-bold">-</strong></div>
+                        <div><span class="text-slate-400 block text-[10px] uppercase font-bold">Registry Date</span><strong id="patient-profile-date" class="text-white text-sm font-mono">-</strong></div>
+                    </div>
+                </div>
+
+                <!-- NAVIGATION TABS SWITCH CONTROL TOOL -->
+                <div class="bg-white p-1.5 rounded-2xl border border-slate-200/80 flex gap-1.5 font-bold text-xs shadow-xs">
+                    <button onclick="switchTab('pathology-tab')" id="btn-pathology-tab" class="flex-1 py-3 rounded-xl text-center transition-all duration-300 transform font-bold bg-indigo-600 text-white shadow-xs">
+                        <i class="fa-solid fa-flask-vial mr-1"></i> Pathology Tracker
+                    </button>
+                    <button onclick="switchTab('medication-tab')" id="btn-medication-tab" class="flex-1 py-3 rounded-xl text-center transition-all duration-300 transform font-bold bg-slate-50 text-slate-600 hover:bg-slate-100">
+                        <i class="fa-solid fa-capsules mr-1"></i> Medication & Inj Chart
+                    </button>
+                    <button onclick="switchTab('receipt-tab')" id="btn-receipt-tab" class="flex-1 py-3 rounded-xl text-center transition-all duration-300 transform font-bold bg-slate-50 text-slate-600 hover:bg-slate-100">
+                        <i class="fa-solid fa-receipt mr-1"></i> Money Receipt
+                    </button>
+                </div>
+
+                <!-- TAB 1: PATHOLOGY ANIMATED PIPELINE SYSTEM -->
+                <div id="pathology-tab" class="tab-content bg-white p-8 rounded-3xl border border-slate-200/80 shadow-xs space-y-8 transform transition duration-300">
+                    <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                        <h4 class="text-xs font-black uppercase tracking-wider text-slate-400"><i class="fa-solid fa-circle-nodes text-indigo-500 mr-1"></i> Live Real-time Diagnostics Pipeline</h4>
+                        <span class="text-[10px] bg-indigo-50 text-indigo-600 px-2 py-0.5 font-bold rounded-md animate-pulse">Live Tracking Enabled</span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-center justify-between relative py-4 gap-6 sm:gap-2">
+                        <div class="absolute left-4 right-4 top-1/2 sm:top-10 h-1 bg-slate-100 -z-10 hidden sm:block"></div>
+                        <div id="line-progress" class="absolute left-4 top-10 h-1 bg-gradient-to-r from-indigo-500 to-violet-500 -z-10 transition-all duration-700 ease-out hidden sm:block" style="width: 0%;"></div>
+
+                        <div class="text-center flex sm:flex-col items-center gap-3 sm:gap-0 w-full sm:w-auto bg-slate-50 sm:bg-transparent p-3 sm:p-0 rounded-xl border sm:border-0 border-slate-100">
+                            <div id="step-ico-1" class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center font-bold border-4 border-white shadow-xs transition-all duration-500"><i class="fa-solid fa-vial text-sm"></i></div>
+                            <span class="text-[10px] font-black mt-2 text-slate-500 uppercase tracking-wide">Sample Collected</span>
+                        </div>
+                        <div class="text-center flex sm:flex-col items-center gap-3 sm:gap-0 w-full sm:w-auto bg-slate-50 sm:bg-transparent p-3 sm:p-0 rounded-xl border sm:border-0 border-slate-100">
+                            <div id="step-ico-2" class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center font-bold border-4 border-white shadow-xs transition-all duration-500"><i class="fa-solid fa-microscope text-sm"></i></div>
+                            <span class="text-[10px] font-black mt-2 text-slate-500 uppercase tracking-wide">On Test</span>
+                        </div>
+                        <div class="text-center flex sm:flex-col items-center gap-3 sm:gap-0 w-full sm:w-auto bg-slate-50 sm:bg-transparent p-3 sm:p-0 rounded-xl border sm:border-0 border-slate-100">
+                            <div id="step-ico-3" class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center font-bold border-4 border-white shadow-xs transition-all duration-500"><i class="fa-solid fa-square-check text-sm"></i></div>
+                            <span class="text-[10px] font-black mt-2 text-slate-500 uppercase tracking-wide">Report Ready</span>
+                        </div>
+                        <div class="text-center flex sm:flex-col items-center gap-3 sm:gap-0 w-full sm:w-auto bg-slate-50 sm:bg-transparent p-3 sm:p-0 rounded-xl border sm:border-0 border-slate-100">
+                            <div id="step-ico-4" class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center font-bold border-4 border-white shadow-xs transition-all duration-500"><i class="fa-solid fa-box-tissue text-sm"></i></div>
+                            <span class="text-[10px] font-black mt-2 text-slate-500 uppercase tracking-wide">Delivered</span>
+                        </div>
+                    </div>
+
+                    <!-- WHATSAPP ALERT NOTIFICATION PANEL (DYNAMIC & ADMIN ONLY) -->
+                    <div id="whatsapp-alert-box" class="hidden bg-emerald-50 border border-emerald-200 p-4 rounded-xl flex flex-col sm:flex-row justify-between items-center gap-3 transition-all duration-300">
+                        <div class="flex items-center gap-3">
+                            <div class="p-2.5 bg-emerald-600 text-white rounded-xl shadow-xs"><i class="fa-brands fa-whatsapp text-lg"></i></div>
+                            <div>
+                                <h5 class="text-xs font-black text-emerald-900 uppercase">Send Instant WhatsApp Alert</h5>
+                                <p class="text-[11px] text-emerald-700 font-medium">Status updated! Notify the client immediately on their device.</p>
+                            </div>
+                        </div>
+                        <button onclick="sendWhatsAppNotification()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2 rounded-xl transition shadow-xs flex items-center gap-1.5 transform active:scale-95">
+                            <i class="fa-solid fa-paper-plane text-[10px]"></i> Launch WhatsApp Alert
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TAB 2: MEDICATION CHART ARCHIVE DISPLAY -->
+                <div id="medication-tab" class="tab-content hidden bg-white p-5 rounded-3xl border border-slate-200/80 shadow-xs space-y-4 transform transition duration-300">
+                    <h4 class="text-xs font-black uppercase tracking-wider text-slate-700 border-b border-slate-100 pb-2"><i class="fa-solid fa-clipboard-list text-indigo-500 mr-1"></i> Patient Clinical Administration Timelines</h4>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-500 font-bold border-b border-slate-200 uppercase text-[10px] tracking-wider">
+                                    <th class="p-3">Logged Timestamp</th>
+                                    <th class="p-3">Medicine / Injection Headline</th>
+                                    <th class="p-3">Dose</th>
+                                    <th class="p-3">Route</th>
+                                    <th class="p-3">Push Fee</th>
+                                    <th class="p-3">Assigned Clinical Nurse</th>
+                                    <th class="p-3 text-right admin-only">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="med-chart-body" class="divide-y divide-slate-100 font-medium text-slate-700">
+                                <!-- Async entries -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 3: MONEY RECEIPT BILLING MANAGER -->
+                <div id="receipt-tab" class="tab-content hidden space-y-4 transform transition duration-300">
+                    <div id="print-action-bar" class="flex justify-end no-print admin-only">
+                        <button onclick="window.print()" class="bg-slate-950 hover:bg-black text-white text-xs font-bold px-5 py-2.5 rounded-xl transition shadow-md flex items-center gap-1.5 transform active:scale-95">
+                            <i class="fa-solid fa-print"></i> Print Authorised Invoice Receipt
+                        </button>
+                    </div>
+
+                    <!-- Receipt Document Node Canvas Frame -->
+                    <div id="money-receipt-print" class="bg-white p-8 text-slate-900 border border-slate-200 rounded-2xl max-w-2xl mx-auto shadow-xl transition-all duration-300">
+                        <div class="flex justify-between items-center border-b-2 border-slate-900 pb-4 mb-4">
+                            <div>
+                                <h1 class="text-3xl font-black tracking-tight text-slate-950">AMAR JOTNO</h1>
+                                <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">Home Nursing & Diagnostics Services</p>
+                                <p class="text-[10px] font-medium text-slate-500">Naogaon, Rajshahi Division, Bangladesh</p>
+                            </div>
+                            <div class="text-right">
+                                <h2 class="text-xs font-black uppercase border border-slate-900 px-4 py-1.5 inline-block tracking-wider bg-slate-50">Money Receipt</h2>
+                                <p class="text-[11px] font-mono mt-1.5 font-bold">Invoice ID: <span id="bill-id-txt" class="font-black text-indigo-600">-</span></p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-y-1.5 text-xs border-b border-slate-200 pb-4 mb-4 font-medium text-slate-800">
+                            <div><span class="text-slate-400">Patient Name:</span> <strong id="bill-name-txt" class="text-slate-950 font-bold">-</strong></div>
+                            <div class="text-right"><span class="text-slate-400">Issued Date:</span> <strong id="bill-date-txt" class="font-mono">-</strong></div>
+                            <div><span class="text-slate-400">Age / Address:</span> <strong id="bill-age-address-txt" class="font-bold">-</strong></div>
+                            <div class="text-right"><span class="text-slate-400">Ref. Doctor:</span> <strong id="bill-doc-txt" class="font-bold">-</strong></div>
+                            <div><span class="text-slate-400">Contact No:</span> <strong id="bill-phone-txt" class="font-mono font-bold">-</strong></div>
+                        </div>
+
+                        <table class="w-full text-xs text-left mb-6">
+                            <thead>
+                                <tr class="border-b border-slate-900 text-slate-400 uppercase text-[10px] font-black tracking-wider py-2">
+                                    <th class="py-2.5">SL</th>
+                                    <th class="py-2.5">Description of Rendered Clinical Services</th>
+                                    <th class="py-2.5 text-right">Amount Fee (৳)</th>
+                                    <th class="py-2.5 text-right no-print admin-only">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bill-table-body" class="divide-y divide-slate-100 font-medium">
+                                <!-- Dynamic billing content -->
+                            </tbody>
+                        </table>
+
+                        <div class="w-3/5 ml-auto space-y-1.5 text-xs border-t-2 border-slate-900 pt-4 font-medium">
+                            <div class="flex justify-between text-slate-600"><span>Gross Sub Total:</span><span class="font-mono font-bold text-slate-900">৳<span id="bill-subtotal-txt">0</span></span></div>
+                            <div class="flex justify-between text-rose-600 font-bold"><span>Discount Awarded:</span><span class="font-mono">-৳<span id="bill-discount-txt">0</span></span></div>
+                            <div class="flex justify-between text-emerald-700 font-bold"><span>Paid Advance Received:</span><span class="font-mono">৳<span id="bill-paid-txt">0</span></span></div>
+                            <div class="flex justify-between border-t border-slate-200 pt-1.5 text-indigo-700 font-black text-sm">
+                                <span id="bill-balance-label">Net Balance Due:</span><span class="font-mono">৳<span id="bill-balance-txt">0</span></span>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between pt-16 text-[9px] font-bold text-slate-400 uppercase tracking-wider">
+                            <div class="text-center"><div class="w-24 border-b border-slate-300 mb-1 mx-auto"></div>Prepared By (Staff)</div>
+                            <div class="text-center"><div class="w-24 border-b border-slate-300 mb-1 mx-auto"></div>Authorized Signature</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- FIREBASE MODULE CORES -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        // ফায়ারবেজ ক্রেডেনশিয়ালস অটো-কানেক্টেড
+        const firebaseConfig = {
+            apiKey: "AIzaSyBpIJupjZTQv-GYHNdOhu3TBRvYswy0cUg",
+            authDomain: "amar-jotno-psm.firebaseapp.com",
+            databaseURL: "https://amar-jotno-psm-default-rtdb.firebaseio.com",
+            projectId: "amar-jotno-psm",
+            storageBucket: "amar-jotno-psm.firebasestorage.app",
+            messagingSenderId: "1009231137882",
+            appId: "1:1009231137882:web:1bf367083ad6bc19da5c63"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        const currentLocalDate = "2026-06-24";
+        const currentLocalTimeStr = "2026-06-24 01:30 PM";
+        
+        document.getElementById("adm-date").value = currentLocalDate;
+        document.getElementById("med-time").value = currentLocalTimeStr;
+
+        const ADMIN_PASSWORD = "admin75724";
+        let activePatients = [];
+        let viewTargetIdx = 0; 
+        let sessionMode = "Admin";
+
+        // DATABASE SYNC LISTENER (রিয়েল-টাইম ডাটাবেজ থেকে ডাটা লোড ও আপডেট করা)
+        const patientsRef = ref(db, 'patients');
+        onValue(patientsRef, (snapshot) => {
+            const data = snapshot.val();
+            if (data) {
+                activePatients = Object.keys(data).map(key => data[key]);
+            } else {
+                activePatients = [];
+            }
+            refreshDropdowns();
+            renderTargetCard();
+        });
+
+        function saveToFirebase() {
+            set(ref(db, 'patients'), Object.assign({}, activePatients));
+        }
+
+        window.executeSmartLogin = function() {
+            const id = document.getElementById("auth-id").value.trim().toLowerCase();
+            const pass = document.getElementById("auth-pass").value;
+
+            if(id === "admin") {
+                if(pass === ADMIN_PASSWORD) {
+                    sessionMode = "Admin";
+                    document.getElementById("portal-mode-badge").innerText = "Administrator Console";
+                    document.getElementById("admin-controls-area").classList.remove("hidden");
+                    document.getElementById("workspace-area").classList.replace("lg:col-span-12", "lg:col-span-8");
+                    bootDashboard();
+                } else {
+                    alert("ভুল অ্যাডমিন পাসওয়ার্ড!");
+                }
+                return;
+            }
+
+            let found = activePatients.findIndex(p => p.id.toLowerCase() === id);
+            if(found !== -1) {
+                if(activePatients[found].password === pass) {
+                    sessionMode = "Patient";
+                    document.getElementById("portal-mode-badge").innerText = "Patient Personal Portal";
+                    document.getElementById("admin-controls-area").classList.add("hidden");
+                    document.getElementById("workspace-area").classList.replace("lg:col-span-8", "lg:col-span-12");
+                    viewTargetIdx = found; 
+                    bootDashboard();
+                } else {
+                    alert("পাসওয়ার্ড সঠিক নয়!");
+                }
+                return;
+            }
+            alert("ইউজার আইডি পাওয়া যায়নি!");
+        }
+
+        function bootDashboard() {
+            document.getElementById("auth-screen").classList.add("hidden");
+            document.getElementById("dashboard-screen").classList.remove("hidden");
+            refreshDropdowns(); renderTargetCard();
+        }
+
+        window.logout = function() {
+            document.getElementById("dashboard-screen").classList.add("hidden");
+            document.getElementById("auth-screen").classList.remove("hidden");
+            document.getElementById("auth-id").value = "";
+            document.getElementById("auth-pass").value = "";
+        }
+
+        function refreshDropdowns() {
+            const actSel = document.getElementById("active-dropdown"); 
+            if(!actSel) return;
+            actSel.innerHTML = "";
+            activePatients.forEach((p, i) => { actSel.appendChild(new Option(`${p.name} (${p.id})`, i)); });
+            if(activePatients[viewTargetIdx]) actSel.value = viewTargetIdx;
+        }
+
+        window.loadActivePatient = function(i) { viewTargetIdx = parseInt(i); renderTargetCard(); }
+
+        window.switchTab = function(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(tabId).classList.remove('hidden');
+            document.querySelectorAll('[id^="btn-"]').forEach(btn => {
+                btn.className = "flex-1 py-3 rounded-xl text-center transition-all duration-300 transform font-bold bg-slate-50 text-slate-600 hover:bg-slate-100";
+            });
+            document.getElementById('btn-' + tabId).className = "flex-1 py-3 rounded-xl text-center transition-all duration-300 transform font-bold bg-indigo-600 text-white shadow-xs";
+        }
+
+        window.autoFillPackageName = function() {
+            const val = document.getElementById("package-selector").value;
+            document.getElementById("package-custom-name").value = val !== "Custom" ? val : "";
+        }
+
+        function renderTargetCard() {
+            let pt = activePatients[viewTargetIdx];
+            if(!pt) return;
+
+            document.querySelectorAll(".admin-only").forEach(el => {
+                if(sessionMode === "Admin") el.classList.remove("hidden");
+                else el.classList.add("hidden");
+            });
+
+            document.getElementById("patient-profile-name").innerText = pt.name;
+            document.getElementById("patient-profile-id").innerText = pt.id.toUpperCase();
+            document.getElementById("patient-profile-age").innerText = pt.age + " Yrs";
+            document.getElementById("patient-profile-phone").innerText = pt.phone;
+            document.getElementById("patient-profile-address").innerText = pt.address || "N/A";
+            document.getElementById("patient-profile-doc").innerText = pt.doc;
+            document.getElementById("patient-profile-date").innerText = pt.date;
+
+            document.getElementById("bill-id-txt").innerText = pt.id.toUpperCase();
+            document.getElementById("bill-name-txt").innerText = pt.name;
+            document.getElementById("bill-date-txt").innerText = pt.date;
+            document.getElementById("bill-age-address-txt").innerText = `${pt.age} Yrs / ${pt.address || 'N/A'}`;
+            document.getElementById("bill-doc-txt").innerText = pt.doc;
+            document.getElementById("bill-phone-txt").innerText = pt.phone;
+
+            const tableBody = document.getElementById("bill-table-body"); tableBody.innerHTML = "";
+            let grossCalculatedSum = 0;
+            
+            if(pt.billingItems) {
+                pt.billingItems.forEach((item, index) => {
+                    grossCalculatedSum += item.charge;
+                    tableBody.innerHTML += `
+                        <tr class="group hover:bg-slate-50 transition-colors">
+                            <td class="py-2.5 text-slate-400 font-mono">${index + 1}</td>
+                            <td class="py-2.5 font-bold text-slate-900">${item.name} <span class="text-[8px] bg-slate-100 px-1.5 py-0.5 text-slate-500 rounded uppercase font-bold ml-1">${item.type}</span></td>
+                            <td class="py-2.5 text-right font-mono font-black text-slate-950">৳${item.charge}</td>
+                            <td class="py-2.5 text-right no-print admin-only ${sessionMode !== 'Admin' ? 'hidden' : ''}">
+                                <button onclick="removeBillingItem(${item.id})" class="text-rose-500 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 px-2 py-1 rounded-md transition duration-150 transform active:scale-90">
+                                    <i class="fa-solid fa-trash text-[10px]"></i>
+                                </button>
+                            </td>
+                        </tr>`;
+                });
+            }
+            
+            pt.totalBill = grossCalculatedSum;
+            document.getElementById("bill-subtotal-txt").innerText = pt.totalBill;
+            document.getElementById("bill-discount-txt").innerText = pt.discount || 0;
+            document.getElementById("bill-discount-input").value = pt.discount || "";
+            document.getElementById("bill-paid-txt").innerText = pt.advancePaid || 0;
+            
+            let netPayable = pt.totalBill - (pt.discount || 0);
+            let finalDiff = (pt.advancePaid || 0) - netPayable;
+            
+            document.getElementById("bill-balance-label").innerText = finalDiff >= 0 ? "Refundable Balance (ফেরত):" : "Net Balance Due (বাকি):";
+            document.getElementById("bill-balance-txt").innerText = Math.abs(finalDiff);
+
+            const medBody = document.getElementById("med-chart-body"); medBody.innerHTML = "";
+            if(pt.medications) {
+                pt.medications.forEach(m => {
+                    medBody.innerHTML += `
+                        <tr class="hover:bg-slate-50/80 transition-colors">
+                            <td class="p-3 font-mono text-slate-500 text-[11px]">${m.time}</td>
+                            <td class="p-3 text-slate-900 font-black"><i class="fa-solid fa-syringe text-indigo-500 mr-1 animate-pulse"></i> ${m.name}</td>
+                            <td class="p-3 text-slate-600 font-bold">${m.dose}</td>
+                            <td class="p-3 text-slate-500 font-bold">${m.route}</td>
+                            <td class="p-3 font-mono font-black text-slate-900">৳${m.charge}</td>
+                            <td class="p-3 text-emerald-600 font-extrabold"><i class="fa-solid fa-user-check text-[10px]"></i> ${m.nurse}</td>
+                            <td class="p-3 text-right space-x-1 whitespace-nowrap no-print admin-only ${sessionMode !== 'Admin' ? 'hidden' : ''}">
+                                <button onclick="editMedication(${m.id})" class="text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-2 py-1 rounded text-[11px] font-bold transition">
+                                    <i class="fa-solid fa-pen-to-square"></i> Edit
+                                </button>
+                                <button onclick="deleteMedication(${m.id})" class="text-rose-600 bg-rose-50 hover:bg-rose-100 px-2 py-1 rounded text-[11px] font-bold transition">
+                                    <i class="fa-solid fa-trash-can"></i> Del
+                                </button>
+                            </td>
+                        </tr>`;
+                });
+            }
+            syncTrackingUiProgress(pt.reportStatus);
+        }
+
+        function syncTrackingUiProgress(status) {
+            let stepNum = 1;
+            if(status === "On Test") stepNum = 2;
+            if(status === "Report Ready") stepNum = 3;
+            if(status === "Report Delivered") stepNum = 4;
+            
+            document.getElementById("line-progress").style.width = ((stepNum - 1) / 3 * 100) + "%";
+            
+            for(let i = 1; i <= 4; i++) {
+                let node = document.getElementById(`step-ico-${i}`);
+                if(i === stepNum) {
+                    node.className = "w-12 h-12 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold border-4 border-indigo-200 text-xs transition-all duration-500 active-glow scale-110";
+                } else if(i < stepNum) {
+                    node.className = "w-12 h-12 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold border-4 border-white text-xs transition-all duration-500 shadow-md";
+                } else {
+                    node.className = "w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center font-bold border-4 border-white text-xs transition-all duration-500";
+                }
+            }
+
+            const waBox = document.getElementById("whatsapp-alert-box");
+            if((status === "Report Ready" || status === "Report Delivered") && sessionMode === "Admin") {
+                waBox.classList.remove("hidden");
+            } else {
+                waBox.classList.add("hidden");
+            }
+        }
+
+        window.updateReportStatus = function(status) {
+            if(sessionMode !== "Admin") return;
+            activePatients[viewTargetIdx].reportStatus = status; 
+            renderTargetCard();
+            saveToFirebase();
+        }
+
+        window.sendWhatsAppNotification = function() {
+            let pt = activePatients[viewTargetIdx];
+            if(!pt || !pt.phone || pt.phone === "N/A") return alert("Valid phone number not found!");
+            let messageText = `Dear Patient *${pt.name}* (ID: ${pt.id.toUpperCase()}), Your Diagnostics Lab Report from *AMAR JOTNO* is now [ ${pt.reportStatus.toUpperCase()} ]. Thank you.`;
+            window.open(`https://api.whatsapp.com/send?phone=88${pt.phone}&text=${encodeURIComponent(messageText)}`, '_blank');
+        }
+
+        window.applyLiveDiscount = function(val) {
+            let amt = parseInt(val) || 0;
+            activePatients[viewTargetIdx].discount = amt; 
+            renderTargetCard();
+            saveToFirebase();
+        }
+
+        window.removeBillingItem = function(itemId) {
+            let pt = activePatients[viewTargetIdx];
+            pt.billingItems = pt.billingItems.filter(item => item.id !== itemId); 
+            renderTargetCard();
+            saveToFirebase();
+        }
+
+        window.admitPatient = function() {
+            const name = document.getElementById("adm-name").value;
+            const customDate = document.getElementById("adm-date").value || currentLocalDate;
+            const ptPass = document.getElementById("adm-password").value.trim();
+            
+            if(!name) return alert("Patient Name is Mandatory!");
+            if(!ptPass) return alert("পাসওয়ার্ড সেট করা বাধ্যতামূলক!");
+            
+            let newPt = {
+                id: "p-" + (101 + activePatients.length),
+                name: name, age: document.getElementById("adm-age").value || "N/A", phone: document.getElementById("adm-phone").value || "N/A",
+                address: document.getElementById("adm-address").value || "N/A", doc: document.getElementById("adm-doc").value || "Duty Nurse", date: customDate,
+                password: ptPass, reportStatus: "Sample Collected", billingItems: [], medications: [], totalBill: 0, advancePaid: parseInt(document.getElementById("adm-advance").value) || 0, discount: 0
+            };
+            
+            activePatients.push(newPt); 
+            viewTargetIdx = activePatients.length - 1;
+            saveToFirebase();
+            
+            alert(`সফল রেজিস্ট্রেশন!\nআইডি: ${newPt.id.toUpperCase()}\nপাসওয়ার্ড: ${ptPass}`);
+            document.getElementById("admission-form").reset();
+            document.getElementById("adm-date").value = currentLocalDate;
+        }
+
+        window.addPathologyTest = function() {
+            let pt = activePatients[viewTargetIdx];
+            let name = document.getElementById("test-name").value;
+            let charge = parseInt(document.getElementById("test-charge").value) || 0;
+            if(!name) return alert("Enter Test Name!");
+            if(!pt.billingItems) pt.billingItems = [];
+            
+            pt.billingItems.push({ id: Date.now(), type: "Pathology Test", name: name, charge: charge, linkId: null }); 
+            renderTargetCard(); saveToFirebase();
+            document.getElementById("test-name").value = ""; document.getElementById("test-charge").value = "";
+        }
+
+        window.addPackageBill = function() {
+            let pt = activePatients[viewTargetIdx];
+            let name = document.getElementById("package-custom-name").value;
+            let charge = parseInt(document.getElementById("package-charge").value) || 0;
+            if(!name) return alert("Select Package!");
+            if(!pt.billingItems) pt.billingItems = [];
+            
+            pt.billingItems.push({ id: Date.now(), type: "Care Package", name: name, charge: charge, linkId: null });
+            renderTargetCard(); saveToFirebase();
+            document.getElementById("package-custom-name").value = ""; document.getElementById("package-charge").value = "";
+        }
+
+        window.logMedicationPush = function() {
+            let pt = activePatients[viewTargetIdx];
+            let name = document.getElementById("med-name").value;
+            let dose = document.getElementById("med-dose").value;
+            let route = document.getElementById("med-route").value;
+            let charge = parseInt(document.getElementById("med-charge").value) || 0;
+            let nurse = document.getElementById("med-nurse").value;
+            let customTime = document.getElementById("med-time").value || currentLocalTimeStr;
+            let editId = document.getElementById("edit-med-id").value;
+            
+            if(!name || !nurse) return alert("Injection & Nurse name required!");
+            if(!pt.medications) pt.medications = [];
+            if(!pt.billingItems) pt.billingItems = [];
+
+            if(editId !== "") {
+                let mId = parseInt(editId);
+                let mIndex = pt.medications.findIndex(m => m.id === mId);
+                if(mIndex !== -1) {
+                    pt.medications[mIndex] = { id: mId, time: customTime, name: name, dose: dose || "N/A", route: route || "N/A", charge: charge, nurse: nurse };
+                    pt.billingItems = pt.billingItems.filter(item => item.linkId !== mId);
+                    if(charge > 0) {
+                        pt.billingItems.push({ id: Date.now(), type: "Injection Fee", name: `${name} Push Fee`, charge: charge, linkId: mId });
+                    }
+                }
+                document.getElementById("edit-med-id").value = "";
+                document.getElementById("med-submit-btn").innerText = "Log Injection Event";
+                document.getElementById("med-submit-btn").className = "w-full bg-slate-900 hover:bg-black text-white text-xs p-2 rounded-lg font-bold transition";
+            } else {
+                let newId = Date.now();
+                pt.medications.push({ id: newId, time: customTime, name: name, dose: dose || "N/A", route: route || "N/A", charge: charge, nurse: nurse });
+                if(charge > 0) {
+                    pt.billingItems.push({ id: Date.now(), type: "Injection Fee", name: `${name} Push Fee`, charge: charge, linkId: newId });
+                }
+            }
+            renderTargetCard(); saveToFirebase();
+            document.getElementById("med-name").value = ""; document.getElementById("med-dose").value = ""; 
+            document.getElementById("med-route").value = ""; document.getElementById("med-charge").value = "";
+            document.getElementById("med-time").value = currentLocalTimeStr;
+        }
+
+        window.editMedication = function(medId) {
+            let pt = activePatients[viewTargetIdx];
+            let med = pt.medications.find(m => m.id === medId);
+            if(!med) return;
+            document.getElementById("edit-med-id").value = med.id;
+            document.getElementById("med-name").value = med.name;
+            document.getElementById("med-dose").value = med.dose;
+            document.getElementById("med-route").value = med.route;
+            document.getElementById("med-charge").value = med.charge;
+            document.getElementById("med-nurse").value = med.nurse;
+            document.getElementById("med-time").value = med.time;
+            document.getElementById("med-submit-btn").innerText = "Update & Save Changes";
+            document.getElementById("med-submit-btn").className = "w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs p-2 rounded-lg font-bold transition shadow-xs";
+        }
+
+        window.deleteMedication = function(medId) {
+            if(!confirm("Are you sure?")) return;
+            let pt = activePatients[viewTargetIdx];
+            pt.medications = pt.medications.filter(m => m.id !== medId);
+            pt.billingItems = pt.billingItems.filter(item => item.linkId !== medId);
+            renderTargetCard(); saveToFirebase();
+        }
+    </script>
+</body>
+</html>
