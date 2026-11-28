@@ -1,4 +1,4 @@
-/* নার্স প্যানেল: শুধু নিজের দায়িত্বের রোগী, ভিজিট লেখা */
+/* নার্স প্যানেল: শুধু নিজের দায়িত্বের রোগী, ভিজিট লেখা, নিজের সেবার রেকর্ড, নিজের সিভি */
 (function () {
   "use strict";
   var h = AJ.h, $ = AJ.$;
@@ -7,6 +7,8 @@
 
   AJ.guard("nurse", function (user, p) {
     me = user; profile = p; db = AJ.db;
+    bindTabs();
+    mountProfile();
     // নিয়ম অনুযায়ী শুধু সেই রোগী আসে যার nurseIds-এ এই নার্স আছে
     db.collection("patients").where("nurseIds", "array-contains", me.uid).onSnapshot(function (snap) {
       patients = snap.docs.map(function (d) { var x = d.data(); x.id = d.id; return x; });
@@ -20,6 +22,106 @@
       AJ.clear($("patientList")).appendChild(h("div", { class: "warn-box", text: AJ.errText(err) }));
     });
   });
+
+  // ---------- ট্যাব ----------
+  var recordsLoaded = false;
+  function bindTabs() {
+    var tabs = document.querySelectorAll("#tabs .tab");
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () {
+        tabs.forEach(function (x) { x.classList.toggle("active", x === t); });
+        ["patients", "duty", "records", "profile"].forEach(function (name) {
+          $("tab-" + name).classList.toggle("hidden", name !== t.dataset.tab);
+        });
+        if (t.dataset.tab === "records" && !recordsLoaded) loadRecords();
+        if (t.dataset.tab === "duty") loadDuty();
+      });
+    });
+    $("recordsReload").addEventListener("click", function () { loadRecords(); });
+  }
+
+  // ---------- আমার ডিউটি (রোস্টার) ----------
+  function loadDuty() {
+    var list = AJ.clear($("dutyList"));
+    list.appendChild(h("div", { class: "loading", text: "লোড হচ্ছে…" }));
+    // শুধু নিজের ডিউটি চাওয়া হয়; নিয়ম অন্য কারও ডিউটি দেয় না
+    db.collection("roster").where("nurseId", "==", me.uid).get().then(function (snap) {
+      AJ.clear(list);
+      var rows = snap.docs.map(function (d) { return d.data(); });
+      rows.sort(function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")); });
+      if (!rows.length) { list.appendChild(h("div", { class: "empty", text: "এখনো কোনো ডিউটি দেওয়া হয়নি।" })); return; }
+      var today = AJ.today();
+      var next = rows.filter(function (r) { return String(r.date) >= today; }).reverse();
+      var past = rows.filter(function (r) { return String(r.date) < today; }).slice(0, 60);
+      if (next.length) list.appendChild(h("h3", { class: "sub", text: "আজ ও সামনের ডিউটি" }));
+      next.forEach(function (r) { list.appendChild(AJ.rosterCard(r)); });
+      if (past.length) list.appendChild(h("h3", { class: "sub", text: "আগের ডিউটি" }));
+      past.forEach(function (r) { list.appendChild(AJ.rosterCard(r)); });
+    }).catch(function (err) { AJ.clear(list).appendChild(h("div", { class: "warn-box", text: AJ.errText(err) })); });
+  }
+
+  // ---------- আমার সেবার রেকর্ড ----------
+  // প্রতিটি নিজের রোগীর সাম্প্রতিক ভিজিট পড়ে শুধু নিজের লেখাগুলো রাখা হয় (আলাদা ইনডেক্স লাগে না)
+  function loadRecords() {
+    var list = AJ.clear($("recordList"));
+    list.appendChild(h("div", { class: "loading", text: "লোড হচ্ছে…" }));
+    var btn = $("recordsReload");
+    btn.disabled = true;
+    var all = [], failed = 0;
+    Promise.all(patients.map(function (p) {
+      return db.collection("patients").doc(p.id).collection("visits").orderBy("visitAt", "desc").limit(50).get()
+        .then(function (snap) {
+          snap.docs.forEach(function (d) {
+            var v = d.data();
+            if (v.nurseId !== me.uid) return;
+            all.push({ v: v, label: (p.name || "") + (p.patientNo ? " (" + p.patientNo + ")" : ""), ms: (AJ.toDate(v.visitAt) || new Date(0)).getTime() });
+          });
+        }, function () { failed++; });
+    })).then(function () {
+      recordsLoaded = true; btn.disabled = false;
+      all.sort(function (a, b) { return b.ms - a.ms; });
+      AJ.clear(list);
+      if (failed) list.appendChild(h("div", { class: "warn-box", text: AJ.bn(failed) + " জন রোগীর রেকর্ড লোড করা যায়নি। \"আবার লোড করুন\" চাপুন।" }));
+      if (!all.length) { list.appendChild(h("div", { class: "empty", text: "আপনার লেখা কোনো সেবার রেকর্ড এখনো নেই।" })); return; }
+      list.appendChild(h("div", { class: "small muted", text: "মোট " + AJ.bn(all.length) + " টি রেকর্ড" }));
+      all.slice(0, 200).forEach(function (x) { list.appendChild(AJ.visitCard(x.v, null, x.label)); });
+    });
+  }
+
+  // ---------- আমার প্রোফাইল / সিভি ----------
+  function mountProfile() {
+    var mount = AJ.clear($("profileMount"));
+    var phone = h("input", { type: "tel", maxlength: "30", value: profile.phone || "" });
+    var cv = AJ.cvFields(profile);
+    var msg = h("p", { class: "msg" });
+    var btn = h("button", { class: "btn btn-main btn-block", type: "submit", text: "সিভি সংরক্ষণ করুন" });
+    var form = h("form", { class: "f card" },
+      AJ.row("নাম", profile.name),
+      AJ.row("ইমেইল", profile.email || me.email),
+      h("div", { class: "small muted", text: "নাম বা ইমেইল বদলাতে হলে অ্যাডমিনকে জানান।" }),
+      h("label", {}, "মোবাইল নম্বর", phone),
+      cv.el,
+      h("div", { class: "info-box", text: "সিভি বদলালে তা অ্যাডমিন দেখতে পান। ওয়েবসাইটের \"আমাদের টিম\" অংশে নতুন তথ্য দেখাতে অ্যাডমিনের অনুমোদন লাগে।" }),
+      btn, msg);
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      msg.className = "msg err"; msg.textContent = "";
+      var v = cv.values();
+      var err = AJ.cvError(v);
+      if (err) { msg.textContent = err; return; }
+      var up = {
+        phone: AJ.asciiDigits(phone.value.trim()), address: v.address, qualification: v.qualification,
+        bnmcNo: v.bnmcNo, experience: v.experience, about: v.about, photo: v.photo, updatedAt: AJ.now()
+      };
+      btn.disabled = true;
+      db.collection("users").doc(me.uid).update(up).then(function () {
+        Object.keys(up).forEach(function (k) { if (k !== "updatedAt") profile[k] = up[k]; });
+        msg.className = "msg ok"; msg.textContent = "সিভি সংরক্ষণ হয়েছে।";
+      }).catch(function (err2) { msg.textContent = AJ.errText(err2); })
+        .then(function () { btn.disabled = false; });
+    });
+    mount.appendChild(form);
+  }
 
   function render() {
     var list = AJ.clear($("patientList"));
@@ -35,6 +137,7 @@
         h("div", { class: "card-top" },
           h("h4", { text: AJ.val(p.name) }),
           h("span", { class: "badge " + st, text: AJ.PATIENT_STATUS[st] })),
+        AJ.row("রোগীর আইডি", p.patientNo),
         AJ.row("ঠিকানা", p.address),
         AJ.row("প্যাকেজ", [p.package, p.duration].filter(Boolean).join(" · ")),
         h("div", { class: "card-actions" }, h("span", { class: "btn btn-main btn-sm", text: "ভিজিট লিখুন / ইতিহাস দেখুন" }))));
@@ -50,17 +153,23 @@
         d.nurseName = profile.name || "";
         d.createdAt = AJ.now();
         d.createdBy = me.uid;
-        return visits.add(d);
+        return visits.add(d).then(function (r) { if (AJ.log) AJ.log("visit-add", p.id, d.service); return r; });
       }
     });
+    var o = { canAdd: true, canTick: true, canDelete: false, uid: me.uid, name: profile.name || "" };
+    var meds = AJ.medsSection(p.id, o), tests = AJ.testsSection(p.id, o);
     var body = h("div", {},
       AJ.patientProfile(p),
+      AJ.officeNote(),
       h("div", { class: "info-box", text: "মনে রাখুন: রেজিস্টার্ড চিকিৎসকের লিখিত প্রেসক্রিপশন ছাড়া কোনো ইনজেকশন বা ওষুধ দেওয়া নিষিদ্ধ। প্রতিটি সেবার তথ্য এখানে লিখে রাখুন।" }),
       h("h3", { class: "sub", text: "নতুন ভিজিট লিখুন" }),
       form,
       h("hr", { class: "sep" }),
       h("h3", { class: "sub", text: "আগের ভিজিট" }),
-      visitList);
+      visitList,
+      h("hr", { class: "sep" }), meds.el,
+      h("hr", { class: "sep" }), tests.el);
+    if (window.AJ.attendanceBox) body.insertBefore(AJ.attendanceBox(p, me, profile), body.children[2]);
     var unsub = visits.orderBy("visitAt", "desc").limit(50).onSnapshot(function (snap) {
       AJ.clear(visitList);
       if (snap.empty) { visitList.appendChild(h("div", { class: "empty", text: "এখনো কোনো ভিজিট লেখা হয়নি।" })); return; }
@@ -68,6 +177,6 @@
     }, function (err) {
       AJ.clear(visitList).appendChild(h("div", { class: "warn-box", text: AJ.errText(err) }));
     });
-    AJ.openSheet("রোগী: " + (p.name || ""), body, function () { unsub(); });
+    AJ.openSheet("রোগী: " + (p.name || ""), body, function () { unsub(); meds.stop(); tests.stop(); });
   }
 })();

@@ -51,9 +51,21 @@
     more.addEventListener("click", load);
     load();
 
-    return h("section", {},
-      AJ.patientProfile(p),
+    // নিজের রোগীর যোগাযোগের নম্বর গোপন অংশ থেকে আসে (নিয়ম অন্য রোগীরটি দেয় না)
+    var prof = h("div", {}, AJ.patientProfile(p));
+    db.collection("patients").doc(id).collection("private").doc("contact").get().then(function (snap) {
+      if (snap.exists && snap.data().phone) { AJ.clear(prof).appendChild(AJ.patientProfile(p, { phone: snap.data().phone })); }
+    }).catch(function () { /* নম্বর ছাড়াই দেখাবে */ });
+    var ro = { canAdd: false, canTick: false, canDelete: false };
+    var sec = h("section", {},
+      prof,
+      h("h3", { class: "sub", style: "margin-top:16px", text: "বিল ও পেমেন্ট" }),
+      AJ.billSummaryBox(id),
       h("h3", { class: "sub", style: "margin-top:16px", text: "সেবার ইতিহাস (নতুন থেকে পুরোনো)" }),
-      list, status, h("div", { style: "margin-top:12px" }, more));
+      list, status, h("div", { style: "margin-top:12px" }, more),
+      h("hr", { class: "sep" }), AJ.medsSection(id, ro).el,
+      h("hr", { class: "sep" }), AJ.testsSection(id, ro).el);
+    if (AJ.feedbackBox) { sec.appendChild(h("hr", { class: "sep" })); sec.appendChild(AJ.feedbackBox(id, p)); }
+    return sec;
   }
 })();

@@ -143,7 +143,9 @@
       if (started) return;
       AJ.db.collection("users").doc(user.uid).get().then(function (snap) {
         var p = snap.exists ? snap.data() : null;
-        if (!p || p.active !== true || !AJ.ROLE_LABEL[p.role]) {
+        // প্রোফাইল নেই (আবেদন অসম্পূর্ণ) বা অনুমোদনের অপেক্ষায়: লগআউট না করে লগইন পাতায়, সেখানে অবস্থা দেখানো হয়
+        if (!p || (p.active !== true && p.status === "pending")) { window.location.replace("login.html"); return; }
+        if (p.active !== true || !AJ.ROLE_LABEL[p.role]) {
           return AJ.auth.signOut().then(function () { window.location.replace("login.html?e=noaccess"); });
         }
         if (p.role !== role) { window.location.replace(AJ.homeFor(p.role)); return; }
@@ -153,6 +155,7 @@
         var ld = AJ.$("loading");
         if (ld) ld.classList.add("hidden");
         if (root) root.classList.remove("hidden");
+        AJ.me = user; AJ.profile = p; // কার্যক্রমের খাতা ও মতামতের জন্য
         onReady(user, p);
       }).catch(function (err) {
         var ld = AJ.$("loading");
@@ -229,7 +232,9 @@
   };
   AJ.PATIENT_STATUS = { active: "সেবা চলমান", closed: "সেবা সমাপ্ত" };
 
-  AJ.patientProfile = function (p) {
+  // opts.phone = গোপন অংশ থেকে আনা নম্বর (অ্যাডমিন ও পরিবার)। রোগীর মূল ডকুমেন্টের নম্বর কখনো দেখানো হয় না।
+  AJ.patientProfile = function (p, opts) {
+    opts = opts || {};
     return AJ.h("div", { class: "card st-" + (p.status === "closed" ? "closed" : "active") },
       AJ.h("div", { class: "card-top" },
         AJ.h("h4", { text: AJ.val(p.name) }),
@@ -238,13 +243,15 @@
       AJ.row("বয়স", p.age), AJ.row("লিঙ্গ", p.gender),
       AJ.row("রক্তের গ্রুপ", p.bloodGroup),
       AJ.row("অভিভাবক", p.guardianName),
-      AJ.row("মোবাইল", p.phone, AJ.telHref(p.phone)),
+      opts.phone ? AJ.row("মোবাইল", opts.phone, AJ.telHref(opts.phone)) : null,
       AJ.row("ঠিকানা", p.address),
       AJ.row("রোগের বিবরণ", p.condition),
       AJ.row("প্যাকেজ", [p.package, p.duration].filter(Boolean).join(" · ")),
       AJ.row("ভর্তির তারিখ", p.startDate),
       AJ.row("ছাড়পত্রের তারিখ", p.dischargeDate),
       AJ.row("রেফার করা ডাক্তার", p.refDoctor),
+      p.dischargeCondition ? AJ.row("ছাড়পত্রের সময় অবস্থা", p.dischargeCondition) : null,
+      p.dischargeAdvice ? AJ.row("ছাড়পত্রের পরামর্শ", p.dischargeAdvice) : null,
       AJ.row("নার্স", nurseNames(p)));
   };
   function nurseNames(p) {
@@ -255,7 +262,7 @@
   AJ.nurseNames = nurseNames;
 
   // একটি ভিজিট রেকর্ডের কার্ড। extra = অতিরিক্ত বোতাম (ঐচ্ছিক)
-  AJ.visitCard = function (v, extra) {
+  AJ.visitCard = function (v, extra, patientLabel) {
     var gaveMeds = !!(v.medicines && String(v.medicines).trim());
     var flag = gaveMeds && v.prescriptionSeen !== true;
     return AJ.h("div", { class: "card" + (flag ? " flag" : "") },
@@ -263,6 +270,7 @@
         AJ.h("strong", { text: AJ.fmt(v.visitAt) }),
         AJ.h("span", { class: "badge " + (v.prescriptionSeen === true ? "yes" : "no"),
           text: v.prescriptionSeen === true ? "প্রেসক্রিপশন দেখা হয়েছে" : "প্রেসক্রিপশন দেখা হয়নি" })),
+      patientLabel ? AJ.row("রোগী", patientLabel) : null,
       AJ.row("নার্স", v.nurseName),
       AJ.row("সেবা", v.service),
       AJ.row("রক্তচাপ", v.bp),
@@ -271,6 +279,121 @@
       AJ.row("নোট", v.notes),
       flag ? AJ.h("div", { class: "warn-box", text: "সতর্কতা: প্রেসক্রিপশন না দেখে ওষুধ/ইনজেকশন দেওয়ার তথ্য লেখা হয়েছে।" }) : null,
       extra ? AJ.h("div", { class: "card-actions" }, extra) : null);
+  };
+
+  // ---------- নার্সের সিভি ও ছবি ----------
+  AJ.PHOTO_MAX = 60000; // data URL-এর সর্বোচ্চ অক্ষর (নিয়মে সীমা ৯০,০০০)
+  // শুধু ছোট JPEG/PNG data URL-ই ছবি হিসেবে দেখানো হয়; অন্য কিছু হলে খালি
+  AJ.safePhoto = function (src) {
+    if (typeof src !== "string" || src.length > 120000) return "";
+    return /^data:image\/(jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(src) ? src : "";
+  };
+  AJ.photoEl = function (src, cls) {
+    var ok = AJ.safePhoto(src);
+    if (!ok) return null;
+    var img = AJ.h("img", { class: cls || "cv-photo", alt: "ছবি" });
+    img.src = ok;
+    return img;
+  };
+  // ফাইল থেকে ২৪০x২৪০ JPEG বানায়; মাপ সীমার নিচে না এলে মান কমিয়ে আবার চেষ্টা করে
+  AJ.compressPhoto = function (file) {
+    return new Promise(function (resolve, reject) {
+      if (!file || !/^image\//.test(file.type || "")) { reject(new Error("notimage")); return; }
+      if (file.size > 15 * 1024 * 1024) { reject(new Error("toobig")); return; }
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var S = 240, c = document.createElement("canvas");
+          c.width = S; c.height = S;
+          var ctx = c.getContext("2d");
+          var side = Math.min(img.naturalWidth || img.width, img.naturalHeight || img.height);
+          var sx = ((img.naturalWidth || img.width) - side) / 2, sy = ((img.naturalHeight || img.height) - side) / 2;
+          ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, S, S);
+          ctx.drawImage(img, sx, sy, side, side, 0, 0, S, S);
+          var q = 0.82, out = c.toDataURL("image/jpeg", q);
+          while (out.length > AJ.PHOTO_MAX && q > 0.3) { q -= 0.1; out = c.toDataURL("image/jpeg", q); }
+          URL.revokeObjectURL(url);
+          if (out.length > AJ.PHOTO_MAX || !AJ.safePhoto(out) || out.indexOf("data:image/jpeg;base64,") !== 0) { reject(new Error("toobig")); return; }
+          resolve(out);
+        } catch (e) { URL.revokeObjectURL(url); reject(e); }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("notimage")); };
+      img.src = url;
+    });
+  };
+  AJ.CV_LIMITS = { address: 200, qualification: 200, bnmcNo: 40, experience: 40, about: 600 };
+  // সিভির ঘরগুলো (সাইন-আপ ও নার্সের প্রোফাইল দুই জায়গায় একই)। cur = আগের মান
+  AJ.cvFields = function (cur) {
+    cur = cur || {};
+    var h = AJ.h, L = AJ.CV_LIMITS;
+    var f = {
+      address: h("input", { type: "text", maxlength: String(L.address), value: cur.address || "", placeholder: "গ্রাম/মহল্লা, উপজেলা, জেলা" }),
+      qualification: h("input", { type: "text", maxlength: String(L.qualification), value: cur.qualification || "", placeholder: "যেমন: ডিপ্লোমা ইন নার্সিং সায়েন্স অ্যান্ড মিডওয়াইফারি" }),
+      bnmcNo: h("input", { type: "text", maxlength: String(L.bnmcNo), value: cur.bnmcNo || "" }),
+      experience: h("input", { type: "text", maxlength: String(L.experience), value: cur.experience || "", placeholder: "যেমন: ৩ বছর" }),
+      about: h("textarea", { maxlength: String(L.about), placeholder: "কোথায় কাজ করেছেন, কোন সেবায় দক্ষ" })
+    };
+    f.about.value = cur.about || "";
+    var photo = AJ.safePhoto(cur.photo) && cur.photo.indexOf("data:image/jpeg;base64,") === 0 ? cur.photo : "";
+    var preview = h("div", { class: "cv-preview" });
+    var pmsg = h("div", { class: "small muted" });
+    var file = h("input", { type: "file", accept: "image/*" });
+    var clearBtn = h("button", { class: "btn btn-soft btn-sm", type: "button", text: "ছবি সরান" });
+    function show() {
+      AJ.clear(preview);
+      var el = AJ.photoEl(photo);
+      if (el) preview.appendChild(el);
+      clearBtn.classList.toggle("hidden", !photo);
+    }
+    file.addEventListener("change", function () {
+      var fl = file.files && file.files[0];
+      if (!fl) return;
+      pmsg.textContent = "ছবি ছোট করা হচ্ছে…";
+      AJ.compressPhoto(fl).then(function (d) { photo = d; pmsg.textContent = "ছবি তৈরি।"; show(); })
+        .catch(function () { pmsg.textContent = "ছবিটি নেওয়া যায়নি। অন্য একটি ছবি দিন।"; file.value = ""; });
+    });
+    clearBtn.addEventListener("click", function () { photo = ""; file.value = ""; pmsg.textContent = ""; show(); });
+    show();
+    var el = h("div", { class: "f" },
+      h("label", {}, "ঠিকানা *", f.address),
+      h("label", {}, "শিক্ষাগত/পেশাগত যোগ্যতা *", f.qualification),
+      h("div", { class: "two" },
+        h("label", {}, "BNMC রেজিস্ট্রেশন নম্বর", f.bnmcNo),
+        h("label", {}, "অভিজ্ঞতা (কত বছর)", f.experience)),
+      h("label", {}, "নিজের সম্পর্কে সংক্ষেপে", f.about),
+      h("label", {}, "ছবি (ঐচ্ছিক, ছোট করে রাখা হবে)", file),
+      preview, clearBtn, pmsg);
+    return {
+      el: el,
+      values: function () {
+        return {
+          address: f.address.value.trim(), qualification: f.qualification.value.trim(),
+          bnmcNo: f.bnmcNo.value.trim(), experience: f.experience.value.trim(),
+          about: f.about.value.trim(), photo: photo
+        };
+      }
+    };
+  };
+  // সিভির মান যাচাই; ভুল থাকলে বাংলা বার্তা, না থাকলে ""
+  AJ.cvError = function (v) {
+    var L = AJ.CV_LIMITS;
+    if (!v.address) return "ঠিকানা দিন।";
+    if (!v.qualification) return "যোগ্যতা লিখুন।";
+    if (v.address.length > L.address || v.qualification.length > L.qualification || v.bnmcNo.length > L.bnmcNo ||
+        v.experience.length > L.experience || v.about.length > L.about) return "কোনো একটি ঘরের লেখা অনেক বড়। ছোট করে লিখুন।";
+    if (v.photo && (v.photo.length > AJ.PHOTO_MAX || v.photo.indexOf("data:image/jpeg;base64,") !== 0 || !AJ.safePhoto(v.photo))) return "ছবিটি নেওয়া যায়নি। অন্য একটি ছবি দিন।";
+    return "";
+  };
+  // সিভি পড়ার কার্ড (অ্যাডমিন দেখে)। সব লেখা textContent দিয়ে বসে
+  AJ.cvCard = function (u) {
+    return AJ.h("div", { class: "card" },
+      AJ.photoEl(u.photo),
+      AJ.row("ঠিকানা", u.address),
+      AJ.row("যোগ্যতা", u.qualification),
+      AJ.row("BNMC নম্বর", u.bnmcNo),
+      AJ.row("অভিজ্ঞতা", u.experience),
+      AJ.row("নিজের সম্পর্কে", u.about));
   };
 
   // ভিজিট ফর্ম। opts.nurses = [{id,name}] দিলে নার্স বাছাইয়ের ঘর দেখাবে (অ্যাডমিনের জন্য)
