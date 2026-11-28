@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/app.css?v=4">
 </head>
 <body>
 <header class="app-bar">
@@ -26,13 +26,58 @@
 <div class="loading" id="loading">লোড হচ্ছে…</div>
 <div id="app" class="hidden">
 <nav class="tabs" id="tabs" aria-label="অ্যাডমিন মেনু">
-  <button class="tab active" type="button" data-tab="bookings">বুকিং <span id="newCount"></span></button>
+  <button class="tab active" type="button" data-tab="dashboard">ড্যাশবোর্ড</button>
+  <button class="tab" type="button" data-tab="bookings">বুকিং <span id="newCount"></span></button>
   <button class="tab" type="button" data-tab="patients">রোগী</button>
-  <button class="tab" type="button" data-tab="users">ব্যবহারকারী</button>
-  <button class="tab" type="button" data-tab="notice">নোটিশ</button>
+  <button class="tab" type="button" data-tab="visits">সেবার রেকর্ড</button>
+  <button class="tab" type="button" data-tab="roster">ডিউটি রোস্টার</button>
+  <button class="tab" type="button" data-tab="attendance">হাজিরা</button>
+  <button class="tab" type="button" data-tab="feedback">মতামত</button>
+  <button class="tab" type="button" data-tab="users">ব্যবহারকারী <span class="count" id="pendingCount"></span></button>
+  <button class="tab" type="button" data-tab="notice">নোটিশ ও সেটিংস</button>
+  <button class="tab" type="button" data-tab="logs">কার্যক্রমের খাতা</button>
 </nav>
 <main class="container">
-  <section id="tab-bookings">
+  <section id="tab-dashboard">
+    <div class="sec-title">
+      <h2>ড্যাশবোর্ড</h2>
+      <button class="btn btn-soft btn-sm" type="button" id="dashReload">হিসাব আবার লোড করুন</button>
+    </div>
+    <div class="stats" id="dashStats"></div>
+    <div class="card" id="exportBox">
+      <h3 class="sub">ডেটা ডাউনলোড (CSV, Excel-এ খোলা যায়)</h3>
+      <div class="card-actions">
+        <button class="btn btn-soft btn-sm" type="button" id="expPatients">রোগীর তালিকা</button>
+        <button class="btn btn-soft btn-sm" type="button" id="expVisits">সেবার রেকর্ড</button>
+        <button class="btn btn-soft btn-sm" type="button" id="expPayments">টাকা জমা</button>
+        <button class="btn btn-soft btn-sm" type="button" id="expAttendance">হাজিরা</button>
+      </div>
+      <p class="msg" id="expMsg"></p>
+      <p class="small">ফাইলে রোগীর ব্যক্তিগত তথ্য থাকে। নিরাপদ জায়গায় রাখুন, কাউকে পাঠানোর আগে ভেবে নিন।</p>
+    </div>
+    <div class="info-box">টাকার হিসাব প্রতিটি রোগীর "বিল ও টাকা জমা" অংশ থেকে আসে। কোনো ঘরে চাপ দিলে সেই তালিকায় যাবে।</div>
+  </section>
+
+  <section id="tab-roster" class="hidden">
+    <div class="sec-title"><h2>ডিউটি রোস্টার</h2></div>
+    <form class="f card" id="rosterForm">
+      <div class="two">
+        <label>তারিখ *<input type="date" id="rosDate" required></label>
+        <label>শিফট<select id="rosShift"></select></label>
+      </div>
+      <div class="two">
+        <label>নার্স *<select id="rosNurse"></select></label>
+        <label>রোগী *<select id="rosPatient"></select></label>
+      </div>
+      <label>নোট<input type="text" id="rosNote" maxlength="200"></label>
+      <button class="btn btn-main btn-block" type="submit" id="rosBtn">ডিউটি যোগ করুন</button>
+      <p class="msg" id="rosMsg"></p>
+    </form>
+    <div class="info-box">প্রত্যেক নার্স নিজের প্যানেলে শুধু নিজের ডিউটি দেখতে পান।</div>
+    <div class="list" id="rosterList"><div class="loading">লোড হচ্ছে…</div></div>
+  </section>
+
+  <section id="tab-bookings" class="hidden">
     <div class="sec-title"><h2>বুকিং তালিকা</h2></div>
     <div class="chips" id="bookingChips"></div>
     <div class="list" id="bookingList"><div class="loading">লোড হচ্ছে…</div></div>
@@ -44,10 +89,27 @@
       <button class="btn btn-main btn-sm" type="button" id="newPatientBtn">+ নতুন রোগী</button>
     </div>
     <label class="small" style="margin-bottom:10px">খুঁজুন
-      <input type="search" id="patientSearch" placeholder="নাম বা মোবাইল নম্বর">
+      <input type="search" id="patientSearch" placeholder="নাম, আইডি বা মোবাইল নম্বর">
     </label>
+    <div class="warn-box hidden" id="migrateBox">
+      <div id="migrateText"></div>
+      <button class="btn btn-main btn-sm" type="button" id="migrateBtn" style="margin-top:8px">পুরনো রোগীর নম্বর সরিয়ে নিন</button>
+      <p class="msg" id="migrateMsg"></p>
+    </div>
     <div class="chips" id="patientChips"></div>
     <div class="list" id="patientList"><div class="loading">লোড হচ্ছে…</div></div>
+  </section>
+
+  <section id="tab-visits" class="hidden">
+    <div class="sec-title">
+      <h2>সেবার রেকর্ড</h2>
+      <button class="btn btn-soft btn-sm" type="button" id="visitsReload">আবার লোড করুন</button>
+    </div>
+    <div class="info-box">নার্সরা যে সেবা দিয়ে লিখে রাখেন, সব রোগীর সাম্প্রতিক রেকর্ড এখানে একসাথে দেখায় (প্রতি রোগীর সর্বশেষ ২০টি)। পুরো ইতিহাস দেখতে রোগীর পাতা খুলুন।</div>
+    <label class="small" style="margin-bottom:10px">নার্স অনুযায়ী দেখুন
+      <select id="visitsNurse"><option value="">সব নার্স</option></select>
+    </label>
+    <div class="list" id="visitsList"><div class="empty">এই ট্যাব খুললে রেকর্ড লোড হবে।</div></div>
   </section>
 
   <section id="tab-users" class="hidden">
@@ -55,8 +117,40 @@
       <h2>ব্যবহারকারী</h2>
       <button class="btn btn-main btn-sm" type="button" id="newUserBtn">+ নতুন অ্যাকাউন্ট</button>
     </div>
-    <div class="info-box">নার্স ও রোগীর পরিবারের লগইন এখান থেকে খুলে দিন। কেউ নিজে থেকে অ্যাকাউন্ট খুলতে পারে না।</div>
+    <div class="info-box">নার্স ও রোগীর অভিভাবকরা নিজে আবেদন করতে পারেন; আপনি অনুমোদন না দেওয়া পর্যন্ত তাঁরা কিছুই দেখতে পান না। নতুন আবেদন সবার উপরে দেখাবে। চাইলে এখান থেকেও অ্যাকাউন্ট খুলে দিতে পারেন।</div>
     <div class="list" id="userList"><div class="loading">লোড হচ্ছে…</div></div>
+  </section>
+
+  <section id="tab-attendance" class="hidden">
+    <div class="sec-title">
+      <h2>নার্সদের হাজিরা</h2>
+      <button class="btn btn-soft btn-sm" type="button" id="attReload">আবার লোড করুন</button>
+    </div>
+    <div class="f card">
+      <div class="two">
+        <label>নার্স<select id="attNurse"><option value="">সব নার্স</option></select></label>
+        <label>তারিখ<input type="date" id="attDate"></label>
+      </div>
+      <p class="small" id="attTotal"></p>
+    </div>
+    <div class="info-box">নার্স "ডিউটি শুরু" ও "ডিউটি শেষ" চাপলে সময় নিজে থেকে লেখা হয়; নার্স তা বদলাতে বা মুছতে পারেন না। সর্বশেষ ৫০০টি দেখায়।</div>
+    <div class="list" id="attList"><div class="empty">এই ট্যাব খুললে তালিকা লোড হবে।</div></div>
+  </section>
+
+  <section id="tab-feedback" class="hidden">
+    <div class="sec-title"><h2>অভিভাবকদের মতামত</h2></div>
+    <div class="info-box">এই মতামত শুধু আপনি (অ্যাডমিন) দেখতে পান। নার্স বা বাইরের কেউ দেখতে পায় না।</div>
+    <div class="list" id="fbList"><div class="empty">এই ট্যাব খুললে তালিকা লোড হবে।</div></div>
+  </section>
+
+  <section id="tab-logs" class="hidden">
+    <div class="sec-title">
+      <h2>কার্যক্রমের খাতা</h2>
+      <button class="btn btn-soft btn-sm" type="button" id="logReload">আবার লোড করুন</button>
+    </div>
+    <div class="f card"><label>কে করেছেন<select id="logFilter"><option value="">সবাই</option></select></label></div>
+    <div class="info-box">কে কখন কী করেছেন তার সর্বশেষ ৩০০টি লেখা। খাতার লেখা কেউ বদলাতে বা মুছতে পারে না। মনে রাখুন: এটি সতর্কতার জন্য; কারিগরি জ্ঞান থাকা কেউ ইচ্ছা করলে খাতায় না লিখেও কাজ করতে পারে, তাই এটি পুরো প্রমাণ নয়।</div>
+    <div class="list" id="logList"><div class="empty">এই ট্যাব খুললে তালিকা লোড হবে।</div></div>
   </section>
 
   <section id="tab-notice" class="hidden">
@@ -69,6 +163,18 @@
       <button class="btn btn-main btn-block" type="submit" id="noticeBtn">নোটিশ সংরক্ষণ করুন</button>
       <p class="msg" id="noticeMsg"></p>
     </form>
+
+    <div class="sec-title" style="margin-top:22px"><h2>সাইটের সেটিংস</h2></div>
+    <div class="info-box">এখানে বদলালে মূল পেজের ফোন/হোয়াটসঅ্যাপ নম্বর ও প্যাকেজের মূল্য বদলে যায়। ঘর খালি রাখলে পেজের আগের লেখাই থাকে।</div>
+    <form class="f card" id="settingsForm">
+      <div class="two">
+        <label>ফোন নম্বর<input type="tel" id="setPhone" maxlength="20" placeholder="01772846012"></label>
+        <label>হোয়াটসঅ্যাপ (দেশের কোডসহ)<input type="tel" id="setWhatsapp" maxlength="20" placeholder="8801772846012"></label>
+      </div>
+      <div id="setPackages" class="f"></div>
+      <button class="btn btn-main btn-block" type="submit" id="setBtn">সেটিংস সংরক্ষণ করুন</button>
+      <p class="msg" id="setMsg"></p>
+    </form>
   </section>
 </main>
 </div>
@@ -77,7 +183,11 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="js/firebase-config.js"></script>
-<script src="js/common.js?v=2"></script>
-<script src="js/admin.js?v=4"></script>
+<script src="js/common.js?v=5"></script>
+<script src="js/care.js?v=1"></script>
+<script src="js/extra.js?v=1"></script>
+<script src="js/admin.js?v=6"></script>
+<script src="js/admin2.js?v=1"></script>
+<script src="js/admin3.js?v=1"></script>
 </body>
 </html>

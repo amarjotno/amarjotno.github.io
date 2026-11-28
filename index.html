@@ -3,8 +3,37 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="আমার যত্ন নার্সিং হোম সার্ভিস - বাড়িতে রেস্ট পেশেন্ট কেয়ার, ডেইলি মেডিসিন, ইনজেকশন ও পার্সোনাল হাইজিন সেবা।">
-<title>আমার যত্ন নার্সিং হোম সার্ভিস | বাড়িতে দক্ষ নার্সিং সেবা</title>
+<title>আমার যত্ন নার্সিং হোম সার্ভিস | নওগাঁয় বাড়িতে নার্সিং সেবা (Home Nursing Service in Naogaon)</title>
+<meta name="description" content="আমার যত্ন নার্সিং হোম সার্ভিস - নওগাঁয় বাড়িতে রেস্ট পেশেন্ট কেয়ার, ডেইলি মেডিসিন, ইনজেকশন সেবা ও পার্সোনাল হাইজিন। Amar Jotno Nursing Home Service: home nursing care in Naogaon, Bangladesh. কল করুন: 01772846012">
+<link rel="canonical" href="https://amarjotno.github.io/">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="আমার যত্ন নার্সিং হোম সার্ভিস">
+<meta property="og:title" content="আমার যত্ন নার্সিং হোম সার্ভিস | নওগাঁয় বাড়িতে নার্সিং সেবা">
+<meta property="og:description" content="নওগাঁয় বাড়িতে রেস্ট পেশেন্ট কেয়ার, ডেইলি মেডিসিন, ইনজেকশন সেবা ও পার্সোনাল হাইজিন। Home nursing service in Naogaon, Bangladesh.">
+<meta property="og:url" content="https://amarjotno.github.io/">
+<meta property="og:image" content="https://amarjotno.github.io/img/logo.jpg">
+<meta property="og:locale" content="bn_BD">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": ["LocalBusiness", "MedicalBusiness"],
+  "name": "আমার যত্ন নার্সিং হোম সার্ভিস",
+  "alternateName": "Amar Jotno Nursing Home Service",
+  "description": "নওগাঁয় বাড়িতে নার্সিং সেবা: রেস্ট পেশেন্ট কেয়ার, ডেইলি মেডিসিন, ইনজেকশন সেবা, পার্সোনাল হাইজিন।",
+  "url": "https://amarjotno.github.io/",
+  "telephone": "+8801772846012",
+  "image": "https://amarjotno.github.io/img/logo.jpg",
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Naogaon Sadar",
+    "addressRegion": "Naogaon",
+    "addressCountry": "BD"
+  },
+  "areaServed": "Naogaon"
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -407,6 +436,15 @@
   @media (max-width:760px) { .ft-grid { grid-template-columns:1fr; } }
 </style>
 <style>
+  #team[hidden] { display:none !important; }
+  .team-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:20px; }
+  .team-card { text-align:center; padding:28px 22px; border-radius:22px; background:#fff; box-shadow:0 10px 26px rgba(31,29,58,0.06); overflow-wrap:anywhere; }
+  .team-card img, .team-card .team-ph { width:104px; height:104px; border-radius:50%; object-fit:cover; margin:0 auto 14px; display:block; border:4px solid var(--line); }
+  .team-card .team-ph { display:grid; place-items:center; font-size:2.6rem; background:#ffe4ec; }
+  .team-card h3 { margin:0 0 4px; font-size:1.2rem; font-weight:800; }
+  .team-card .team-q { margin:0 0 6px; color:var(--purple); font-weight:600; font-size:.95rem; }
+  .team-card .team-x { margin:0 0 8px; font-size:.9rem; color:var(--muted); }
+  .team-card .team-a { margin:0; color:var(--muted); font-size:.93rem; white-space:pre-line; }
   .ft-login { display:block; width:max-content; margin:14px auto 0; padding:10px 26px; border-radius:999px;
     border:1.5px solid rgba(255,255,255,.45); color:#fff; text-decoration:none; font-weight:700; }
   footer { padding-bottom:110px; }
@@ -714,6 +752,18 @@
   </div>
 </section>
 
+<!-- Team: Firestore-এর team সংগ্রহ থেকে আসে; কেউ না থাকলে বা লোড না হলে পুরো অংশ লুকানো থাকে -->
+<section id="team" hidden>
+  <div class="container">
+    <div class="sec-head">
+      <span class="eyebrow">আমাদের টিম</span>
+      <h2>আপনার পাশে যাঁরা থাকেন</h2>
+      <p>যাচাই করা, অভিজ্ঞ নার্সরাই আপনার ঘরে সেবা দেন।</p>
+    </div>
+    <div class="team-grid" id="teamGrid"></div>
+  </div>
+</section>
+
 <!-- Booking -->
 <section id="booking" class="booking">
   <div class="blob-b"></div>
@@ -877,7 +927,7 @@
         <p>📞 <a href="tel:01772846012">01772846012</a><br>✉️ <a href="mailto:nurserejuwan@gmail.com">nurserejuwan@gmail.com</a><br>📍 নওগাঁ সদর, নওগাঁ<br>📘 <a href="https://www.facebook.com/amarjotno" target="_blank" rel="noopener">fb/amarjotno</a></p>
       </div>
     </div>
-    <div class="ft-bottom">© আমার যত্ন নার্সিং হোম সার্ভিস। সর্বস্বত্ব সংরক্ষিত।<a class="ft-login" href="login.html">রোগীর অভিভাবক লগইন</a><a class="ft-login" href="login.html">নার্স / অ্যাডমিন লগইন</a></div>
+    <div class="ft-bottom">© আমার যত্ন নার্সিং হোম সার্ভিস। সর্বস্বত্ব সংরক্ষিত।<a class="ft-login" href="login.html">রোগীর অভিভাবক লগইন</a><a class="ft-login" href="login.html">নার্স / অ্যাডমিন লগইন</a><a class="ft-login" href="signup.html">নার্স হিসেবে যোগ দিন</a></div>
   </div>
 </footer>
 
@@ -997,7 +1047,7 @@
       "",
       "দয়া করে সময় ও মূল্য নিশ্চিত করুন।"
     ];
-    const url = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(lines.join("\n"));
+    const url = "https://wa.me/" + (window.AJ_WA_NUMBER || WHATSAPP_NUMBER) + "?text=" + encodeURIComponent(lines.join("\n"));
 
     // ১) তালিকায় জমা শুরু (পেছনে চলে)  ২) সাথে সাথেই হোয়াটসঅ্যাপ খোলা, আগের মতোই
     const saving = saveBooking(booking);
@@ -1117,6 +1167,141 @@
 
     runNotices();
   })();
+</script>
+<script id="teamScript">
+/* আমাদের টিম: শুধু প্রকাশযোগ্য তথ্য। Firestore-এর লেখা সবসময় textContent দিয়ে বসে, কখনো HTML হিসেবে নয়। */
+(function () {
+  "use strict";
+  var JPEG = "data:image/jpeg;base64,", PNG = "data:image/png;base64,";
+  function safePhoto(src) {
+    if (typeof src !== "string" || src.length > 120000) return "";
+    var body = src.indexOf(JPEG) === 0 ? src.slice(JPEG.length) : (src.indexOf(PNG) === 0 ? src.slice(PNG.length) : null);
+    if (body === null || !/^[A-Za-z0-9+\/=]+$/.test(body)) return "";
+    return src;
+  }
+  function txt(v, max) { return typeof v === "string" ? v.trim().slice(0, max) : ""; }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  }
+  function renderTeam(list) {
+    var sec = document.getElementById("team"), grid = document.getElementById("teamGrid");
+    if (!sec || !grid) return 0;
+    while (grid.firstChild) grid.removeChild(grid.firstChild);
+    var n = 0;
+    (list || []).forEach(function (m) {
+      if (!m) return;
+      var name = txt(m.name, 80);
+      if (!name) return;
+      var card = el("article", "team-card");
+      var photo = safePhoto(m.photo);
+      if (photo) {
+        var img = document.createElement("img");
+        img.alt = name; img.loading = "lazy"; img.src = photo;
+        card.appendChild(img);
+      } else card.appendChild(el("div", "team-ph", "👩‍⚕️"));
+      card.appendChild(el("h3", "", name));
+      var q = txt(m.qualification, 200), x = txt(m.experience, 40), a = txt(m.about, 600);
+      if (q) card.appendChild(el("p", "team-q", q));
+      if (x) card.appendChild(el("p", "team-x", "অভিজ্ঞতা: " + x));
+      if (a) card.appendChild(el("p", "team-a", a));
+      grid.appendChild(card);
+      n++;
+    });
+    sec.hidden = n === 0;
+    return n;
+  }
+  window.AJ_TEAM = { render: renderTeam, safePhoto: safePhoto };
+  function load() {
+    try {
+      var cfg = window.AJ_FIREBASE_CONFIG;
+      if (!cfg || typeof firebase === "undefined" || !firebase.firestore) return;
+      if (Object.values(cfg).includes("PASTE_HERE")) return;
+      if (!firebase.apps.length) firebase.initializeApp(cfg);
+      firebase.firestore().collection("team").limit(24).get().then(function (snap) {
+        var list = snap.docs.map(function (d) { return d.data(); });
+        list.sort(function (a, b) { return String(a.name || "").localeCompare(String(b.name || ""), "bn"); });
+        renderTeam(list);
+      }).catch(function () { /* পড়া না গেলে অংশটি লুকানোই থাকে */ });
+    } catch (e) { /* ignore */ }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", load); else load();
+})();
+</script>
+<script id="settingsScript">
+/* সাইটের সেটিংস: অ্যাডমিন প্যানেল থেকে বদলানো ফোন নম্বর ও প্যাকেজের মূল্য/লেখা।
+   সেটিংস না থাকলে বা Firestore না পাওয়া গেলে পেজের নিজের লেখাই থাকে। সব লেখা textContent দিয়ে বসে। */
+(function () {
+  "use strict";
+  var OLD_PHONE = "01772846012", OLD_WA = "8801772846012";
+  function digits(v, min, max) {
+    v = typeof v === "string" ? v.trim() : "";
+    return new RegExp("^[0-9]{" + min + "," + max + "}$").test(v) ? v : "";
+  }
+  function text(v, max) { return typeof v === "string" ? v.trim().slice(0, max) : ""; }
+  function apply(s) {
+    if (!s || typeof s !== "object") return false;
+    var changed = false;
+    var phone = digits(s.phone, 6, 20), wa = digits(s.whatsapp, 8, 20);
+    if (phone && phone !== OLD_PHONE) {
+      document.querySelectorAll('a[href^="tel:"]').forEach(function (a) { a.setAttribute("href", "tel:" + phone); });
+      // দৃশ্যমান লেখায় পুরোনো নম্বর থাকলে শুধু লেখার অংশটুকু বদলানো হয়
+      var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n, hits = [];
+      while ((n = w.nextNode())) {
+        var tag = n.parentNode && n.parentNode.nodeName;
+        if (tag === "SCRIPT" || tag === "STYLE") continue;
+        if (n.nodeValue.indexOf(OLD_PHONE) !== -1) hits.push(n);
+      }
+      hits.forEach(function (t) { t.nodeValue = t.nodeValue.split(OLD_PHONE).join(phone); });
+      changed = true;
+    }
+    if (wa && wa !== OLD_WA) {
+      window.AJ_WA_NUMBER = wa; // বুকিংয়ের হোয়াটসঅ্যাপ বার্তাও নতুন নম্বরে যায়
+      document.querySelectorAll('a[href*="wa.me/"]').forEach(function (a) {
+        a.setAttribute("href", a.getAttribute("href").replace(/wa\.me\/[0-9]+/, "wa.me/" + wa));
+      });
+      changed = true;
+    }
+    var pk = s.packages && typeof s.packages === "object" ? s.packages : {};
+    document.querySelectorAll(".care").forEach(function (card) {
+      var btn = card.querySelector("[data-pkg]");
+      var conf = btn ? pk[btn.getAttribute("data-pkg")] : null;
+      if (!conf || typeof conf !== "object") return;
+      var t = text(conf.text, 200), price = text(conf.price, 60);
+      var forEl = card.querySelector(".for");
+      if (t && forEl) { forEl.textContent = t; changed = true; }
+      if (price) {
+        var line = card.querySelector(".plan-line.price-line");
+        if (!line) {
+          line = document.createElement("div");
+          line.className = "plan-line price-line";
+          line.appendChild(document.createElement("span")).textContent = "মূল্য";
+          line.appendChild(document.createElement("strong"));
+          var after = card.querySelector(".plan-line");
+          if (after && after.parentNode) after.parentNode.insertBefore(line, after.nextSibling); else card.appendChild(line);
+        }
+        line.querySelector("strong").textContent = price;
+        changed = true;
+      }
+    });
+    return changed;
+  }
+  window.AJ_SETTINGS = { apply: apply };
+  function load() {
+    try {
+      var cfg = window.AJ_FIREBASE_CONFIG;
+      if (!cfg || typeof firebase === "undefined" || !firebase.firestore) return;
+      if (Object.values(cfg).includes("PASTE_HERE")) return;
+      if (!firebase.apps.length) firebase.initializeApp(cfg);
+      firebase.firestore().collection("site").doc("settings").get().then(function (snap) {
+        if (snap.exists) apply(snap.data());
+      }).catch(function () { /* পড়া না গেলে পেজের নিজের লেখাই থাকে */ });
+    } catch (e) { /* ignore */ }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", load); else load();
+})();
 </script>
 </body>
 </html>

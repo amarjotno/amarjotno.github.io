@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/app.css?v=4">
 </head>
 <body>
 <header class="app-bar">
@@ -25,10 +25,38 @@
 </header>
 <div class="loading" id="loading">লোড হচ্ছে…</div>
 <div id="app" class="hidden">
+<nav class="tabs" id="tabs" aria-label="নার্স মেনু">
+  <button class="tab active" type="button" data-tab="patients">আমার রোগী</button>
+  <button class="tab" type="button" data-tab="duty">আমার ডিউটি</button>
+  <button class="tab" type="button" data-tab="records">আমার সেবার রেকর্ড</button>
+  <button class="tab" type="button" data-tab="profile">আমার প্রোফাইল / সিভি</button>
+</nav>
 <main class="container">
-  <div class="sec-title"><h2>আমার রোগী</h2></div>
-  <div class="info-box">যে রোগীর দায়িত্ব আপনাকে দেওয়া হয়েছে, শুধু তাঁদেরই এখানে দেখাবে। রোগীর নামে চাপ দিয়ে ভিজিটের তথ্য লিখুন।</div>
-  <div class="list" id="patientList"><div class="loading">লোড হচ্ছে…</div></div>
+  <section id="tab-patients">
+    <div class="sec-title"><h2>আমার রোগী</h2></div>
+    <div class="info-box">যে রোগীর দায়িত্ব আপনাকে দেওয়া হয়েছে, শুধু তাঁদেরই এখানে দেখাবে। রোগীর নামে চাপ দিয়ে ভিজিটের তথ্য লিখুন।</div>
+    <div class="list" id="patientList"><div class="loading">লোড হচ্ছে…</div></div>
+  </section>
+
+  <section id="tab-duty" class="hidden">
+    <div class="sec-title"><h2>আমার ডিউটি</h2></div>
+    <div class="info-box">অ্যাডমিন যে ডিউটি দিয়েছেন তার তালিকা। শুধু আপনার নিজের ডিউটি এখানে দেখায়।</div>
+    <div class="list" id="dutyList"><div class="empty">এই ট্যাব খুললে তালিকা লোড হবে।</div></div>
+  </section>
+
+  <section id="tab-records" class="hidden">
+    <div class="sec-title">
+      <h2>আমার সেবার রেকর্ড</h2>
+      <button class="btn btn-soft btn-sm" type="button" id="recordsReload">আবার লোড করুন</button>
+    </div>
+    <div class="info-box">আপনি নিজে যে সেবা দিয়ে লিখে রেখেছেন, তার সাম্প্রতিক তালিকা। এই রেকর্ডগুলো অ্যাডমিনও দেখতে পান।</div>
+    <div class="list" id="recordList"><div class="empty">এই ট্যাব খুললে রেকর্ড লোড হবে।</div></div>
+  </section>
+
+  <section id="tab-profile" class="hidden">
+    <div class="sec-title"><h2>আমার প্রোফাইল / সিভি</h2></div>
+    <div id="profileMount"></div>
+  </section>
 </main>
 </div>
 <noscript><div class="setup"><div class="warn-box">এই পেজটি চালাতে ব্রাউজারে জাভাস্ক্রিপ্ট চালু থাকতে হবে।</div></div></noscript>
@@ -36,7 +64,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="js/firebase-config.js"></script>
-<script src="js/common.js?v=2"></script>
-<script src="js/nurse.js"></script>
+<script src="js/common.js?v=5"></script>
+<script src="js/care.js?v=1"></script>
+<script src="js/extra.js?v=1"></script>
+<script src="js/nurse.js?v=3"></script>
 </body>
 </html>

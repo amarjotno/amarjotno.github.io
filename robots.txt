@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /login.html
+Disallow: /signup.html
+Disallow: /admin.html
+Disallow: /nurse.html
+Disallow: /family.html
+Disallow: /print.html
+
+Sitemap: https://amarjotno.github.io/sitemap.xml

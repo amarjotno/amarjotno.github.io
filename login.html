@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/app.css?v=4">
 </head>
 <body>
 <div class="login-wrap">
@@ -19,6 +19,7 @@
     <p class="sub">রোগীর অভিভাবক, নার্স ও অ্যাডমিন, সবাই এখান থেকেই লগইন করবেন।</p>
 
     <div id="setupBox" class="hidden"></div>
+    <div id="stateBox" class="f hidden" role="status"></div>
 
     <form class="f" id="loginForm" novalidate>
       <label>ইমেইল
@@ -43,7 +44,10 @@
       <div class="center"><button class="link-btn" type="button" id="backBtn">লগইনে ফিরে যান</button></div>
     </form>
 
-    <p class="center small muted" style="margin:14px 0 0">নতুন অ্যাকাউন্ট শুধু অ্যাডমিন খুলে দেন। প্রয়োজনে কল করুন: <a href="tel:01772846012">01772846012</a></p>
+    <div id="loginLinks">
+      <p class="center small muted" style="margin:14px 0 0">রোগীর অভিভাবকের অ্যাকাউন্ট শুধু অ্যাডমিন খুলে দেন। প্রয়োজনে কল করুন: <a href="tel:01772846012">01772846012</a></p>
+      <p class="center small" style="margin:8px 0 0">নার্স হিসেবে কাজ করতে চান? <a href="signup.html">নার্স হিসেবে যোগ দিন</a></p>
+    </div>
     <p class="center small" style="margin:8px 0 0"><a href="index.html">← মূল পেজে ফিরে যান</a></p>
   </div>
 </div>
@@ -52,7 +56,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="js/firebase-config.js"></script>
-<script src="js/common.js"></script>
-<script src="js/login.js"></script>
+<script src="js/common.js?v=5"></script>
+<script src="js/login.js?v=2"></script>
 </body>
 </html>
