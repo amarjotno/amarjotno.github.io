@@ -143,6 +143,7 @@
       if (S.patientFilter !== "all" && st !== S.patientFilter) return false;
       if (!q) return true;
       return String(p.name || "").toLowerCase().indexOf(q) !== -1 ||
+        String(p.patientNo || "").toLowerCase().indexOf(qd.toLowerCase()) !== -1 ||
         AJ.asciiDigits(p.phone || "").indexOf(qd) !== -1;
     });
     var list = AJ.clear($("patientList"));
@@ -156,6 +157,7 @@
         h("div", { class: "card-top" },
           h("h4", { text: AJ.val(p.name) }),
           h("span", { class: "badge " + st, text: AJ.PATIENT_STATUS[st] })),
+        AJ.row("রোগীর আইডি", p.patientNo || "সংরক্ষণ করলে বসবে"),
         AJ.row("মোবাইল", p.phone),
         AJ.row("ঠিকানা", p.address),
         AJ.row("নার্স", nurses.length ? nurses.join(", ") : "এখনো দেওয়া হয়নি"),
@@ -190,6 +192,18 @@
   }
 
   // রোগী যোগ/সম্পাদনা + নার্স বরাদ্দ + ভিজিট ইতিহাস
+  // রোগীর আইডি: AJ-0001, AJ-0002 ... (সবচেয়ে বড় নম্বরের পরেরটি)
+  function nextPatientNo() {
+    var max = 0;
+    S.patients.forEach(function (x) {
+      var m = /^AJ-(\d+)$/.exec(String(x.patientNo || ""));
+      if (m) { var n = parseInt(m[1], 10); if (n > max) max = n; }
+    });
+    var t = String(max + 1);
+    while (t.length < 4) t = "0" + t;
+    return "AJ-" + t;
+  }
+
   function patientSheet(patient, fromBooking) {
     var isNew = !patient;
     var p = patient || {};
@@ -209,6 +223,9 @@
       package: selectOf(PACKAGES, p.package || "", true),
       duration: selectOf(DURATIONS, p.duration || "", true),
       startDate: h("input", { type: "date", value: p.startDate || "" }),
+      dischargeDate: h("input", { type: "date", value: p.dischargeDate || "" }),
+      bloodGroup: selectOf(["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"], p.bloodGroup || "", true),
+      refDoctor: h("input", { type: "text", maxlength: "120", value: p.refDoctor || "" }),
       status: h("select", {})
     };
     f.condition.value = p.condition || "";
@@ -228,13 +245,16 @@
     var btn = h("button", { class: "btn btn-main btn-block", type: "submit", text: isNew ? "রোগী যোগ করুন" : "পরিবর্তন সংরক্ষণ করুন" });
     var form = h("form", { class: "f" },
       (isNew && fromBooking) ? h("div", { class: "info-box", text: "বুকিং " + (p.bookingNo || "") + " থেকে তথ্য বসানো হয়েছে। রোগীর নাম লিখে বাকিটা মিলিয়ে নিন।" }) : null,
+      h("div", { class: "info-box", text: "রোগীর আইডি: " + (p.patientNo || (nextPatientNo() + " (সংরক্ষণ করলে বসবে)")) }),
       h("label", {}, "রোগীর নাম *", f.name),
       h("div", { class: "two" }, h("label", {}, "বয়স", f.age), h("label", {}, "লিঙ্গ", f.gender)),
       h("div", { class: "two" }, h("label", {}, "অভিভাবকের নাম", f.guardianName), h("label", {}, "মোবাইল নম্বর *", f.phone)),
       h("label", {}, "ঠিকানা *", f.address),
       h("label", {}, "রোগের বিবরণ / বিশেষ প্রয়োজন", f.condition),
       h("div", { class: "two" }, h("label", {}, "প্যাকেজ", f.package), h("label", {}, "সময়কাল", f.duration)),
-      h("div", { class: "two" }, h("label", {}, "সেবা শুরুর তারিখ", f.startDate), h("label", {}, "অবস্থা", f.status)),
+      h("div", { class: "two" }, h("label", {}, "রক্তের গ্রুপ", f.bloodGroup), h("label", {}, "রেফার করা ডাক্তার", f.refDoctor)),
+      h("div", { class: "two" }, h("label", {}, "ভর্তির তারিখ (সেবা শুরু)", f.startDate), h("label", {}, "ছাড়পত্রের তারিখ", f.dischargeDate)),
+      h("label", {}, "অবস্থা", f.status),
       h("fieldset", {}, h("legend", { text: "দায়িত্বপ্রাপ্ত নার্স" }), nurseChecks.el),
       h("fieldset", {}, h("legend", { text: "যে পরিবারের অ্যাকাউন্ট এই রোগীর তথ্য দেখতে পারবে" }), familyChecks.el),
       btn, msg);
@@ -253,6 +273,8 @@
         guardianName: f.guardianName.value.trim(), phone: AJ.asciiDigits(f.phone.value.trim()),
         address: f.address.value.trim(), condition: f.condition.value.trim(),
         package: f.package.value, duration: f.duration.value, startDate: f.startDate.value,
+        dischargeDate: f.dischargeDate.value, bloodGroup: f.bloodGroup.value, refDoctor: f.refDoctor.value.trim(),
+        patientNo: p.patientNo || nextPatientNo(),
         status: f.status.value === "closed" ? "closed" : "active",
         bookingNo: p.bookingNo || "",
         nurseIds: nurseIds, nurseNames: names, familyIds: familyIds,
@@ -354,7 +376,7 @@
       body.appendChild(delBtn);
       body.appendChild(delMsg);
     }
-    AJ.openSheet(isNew ? "নতুন রোগী" : "রোগী: " + (patient.name || ""), body, function () { if (unsub) unsub(); });
+    AJ.openSheet(isNew ? "নতুন রোগী ভর্তি" : "রোগী: " + (patient.name || "") + (patient.patientNo ? " (" + patient.patientNo + ")" : ""), body, function () { if (unsub) unsub(); });
   }
 
   // ================= ব্যবহারকারী =================

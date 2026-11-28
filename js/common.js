@@ -234,13 +234,17 @@
       AJ.h("div", { class: "card-top" },
         AJ.h("h4", { text: AJ.val(p.name) }),
         AJ.h("span", { class: "badge " + (p.status === "closed" ? "closed" : "active"), text: AJ.PATIENT_STATUS[p.status] || AJ.PATIENT_STATUS.active })),
+      AJ.row("রোগীর আইডি", p.patientNo),
       AJ.row("বয়স", p.age), AJ.row("লিঙ্গ", p.gender),
+      AJ.row("রক্তের গ্রুপ", p.bloodGroup),
       AJ.row("অভিভাবক", p.guardianName),
       AJ.row("মোবাইল", p.phone, AJ.telHref(p.phone)),
       AJ.row("ঠিকানা", p.address),
       AJ.row("রোগের বিবরণ", p.condition),
       AJ.row("প্যাকেজ", [p.package, p.duration].filter(Boolean).join(" · ")),
-      AJ.row("সেবা শুরু", p.startDate),
+      AJ.row("ভর্তির তারিখ", p.startDate),
+      AJ.row("ছাড়পত্রের তারিখ", p.dischargeDate),
+      AJ.row("রেফার করা ডাক্তার", p.refDoctor),
       AJ.row("নার্স", nurseNames(p)));
   };
   function nurseNames(p) {
