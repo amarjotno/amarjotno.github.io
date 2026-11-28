@@ -317,6 +317,43 @@
           });
         }, function (err) { AJ.clear(visitList).appendChild(h("div", { class: "warn-box", text: AJ.errText(err) })); });
     }
+    if (!isNew) {
+      var delMsg = h("div", { class: "msg err" });
+      var delBtn = h("button", { class: "btn btn-danger btn-block", type: "button", text: "এই রোগী মুছে ফেলুন" });
+      delBtn.addEventListener("click", function () {
+        var nm = patient.name || "";
+        if (!window.confirm("রোগী \"" + nm + "\" এবং তার সেবার সব ইতিহাস স্থায়ীভাবে মুছে যাবে। এটা আর ফেরানো যাবে না।\n\nমুছে ফেলবেন?")) return;
+        if (!window.confirm("আবার নিশ্চিত করুন: \"" + nm + "\" স্থায়ীভাবে মুছবেন?")) return;
+        delBtn.disabled = true; delMsg.textContent = "";
+        var pref = db.collection("patients").doc(patient.id);
+        // আগে সব ভিজিট মোছা হয় (৪০০টি করে), তারপর সংযুক্ত অ্যাকাউন্ট থেকে রোগীর আইডি সরিয়ে রোগী মোছা হয়
+        function wipeVisits() {
+          return pref.collection("visits").limit(400).get().then(function (snap) {
+            if (snap.empty) return null;
+            var b = db.batch();
+            snap.docs.forEach(function (d) { b.delete(d.ref); });
+            return b.commit().then(wipeVisits);
+          });
+        }
+        wipeVisits().then(function () {
+          var b = db.batch();
+          var linked = {};
+          (patient.nurseIds || []).concat(patient.familyIds || []).forEach(function (uid) { linked[uid] = true; });
+          Object.keys(linked).forEach(function (uid) {
+            if (userById(uid)) b.update(db.collection("users").doc(uid), { patientIds: FV.arrayRemove(patient.id) });
+          });
+          b.delete(pref);
+          return b.commit();
+        }).then(function () {
+          if (unsub) { unsub(); unsub = null; }
+          AJ.toast("রোগী মুছে ফেলা হয়েছে।");
+          AJ.closeSheet();
+        }).catch(function (err) { delBtn.disabled = false; delMsg.textContent = AJ.errText(err); });
+      });
+      body.appendChild(h("hr", { class: "sep" }));
+      body.appendChild(delBtn);
+      body.appendChild(delMsg);
+    }
     AJ.openSheet(isNew ? "নতুন রোগী" : "রোগী: " + (patient.name || ""), body, function () { if (unsub) unsub(); });
   }
 
