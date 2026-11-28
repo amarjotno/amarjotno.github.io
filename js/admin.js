@@ -323,6 +323,26 @@
       body.appendChild(vForm);
       body.appendChild(h("hr", { class: "sep" }));
       body.appendChild(h("h3", { class: "sub", text: "সেবার ইতিহাস" }));
+      var wipeMsg = h("div", { class: "msg err" });
+      var wipeBtn = h("button", { class: "btn btn-danger btn-sm", type: "button", text: "সব ইতিহাস মুছুন" });
+      wipeBtn.addEventListener("click", function () {
+        if (!window.confirm("এই রোগীর সেবার সব ইতিহাস স্থায়ীভাবে মুছে যাবে, রোগীর নাম-ঠিকানা থাকবে। এটা আর ফেরানো যাবে না।\n\nমুছে ফেলবেন?")) return;
+        wipeBtn.disabled = true; wipeMsg.textContent = "";
+        var vref = db.collection("patients").doc(patient.id).collection("visits");
+        function wipeAll() {
+          return vref.limit(400).get().then(function (snap) {
+            if (snap.empty) return null;
+            var b = db.batch();
+            snap.docs.forEach(function (d) { b.delete(d.ref); });
+            return b.commit().then(wipeAll);
+          });
+        }
+        wipeAll().then(function () { AJ.toast("সব ইতিহাস মুছে ফেলা হয়েছে।"); })
+          .catch(function (err) { wipeMsg.textContent = AJ.errText(err); })
+          .then(function () { wipeBtn.disabled = false; });
+      });
+      body.appendChild(wipeBtn);
+      body.appendChild(wipeMsg);
       body.appendChild(visitList);
       unsub = db.collection("patients").doc(patient.id).collection("visits")
         .orderBy("visitAt", "desc").limit(200).onSnapshot(function (snap) {
