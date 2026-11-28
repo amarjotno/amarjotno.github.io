@@ -142,3 +142,26 @@ h3.sub { font-size: 1.1rem; margin: 4px 0 10px; }
   .sheet-box { height: auto; max-height: 92vh; border-radius: 22px; overflow: hidden; }
   .list.cols { grid-template-columns: 1fr 1fr; }
 }
+
+/* ---------- সিভি, আবেদন, টিম ---------- */
+.cv-photo { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; display: block; margin: 0 0 10px; border: 3px solid var(--line); background: #fff; }
+.cv-preview:empty { display: none; }
+.badge.pending { background: #fff3d6; color: #b45309; }
+.card.st-pending { border-left-color: var(--orange); }
+.role-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.role-pick label { border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; gap: 8px; cursor: pointer; background: #fbfaff; }
+.role-pick input { width: 20px; height: 20px; flex: 0 0 auto; padding: 0; }
+.login-card.wide { max-width: 560px; }
+.tabs .count { display: inline-block; min-width: 1.5em; padding: 0 6px; border-radius: 999px; background: var(--red); color: #fff; font-size: 0.78rem; text-align: center; }
+.tabs .count:empty { display: none; }
+
+/* ---------- ড্যাশবোর্ড ---------- */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.stat { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; text-align: left; padding: 16px; border-radius: 16px; border: 1px solid var(--line); background: #fff; cursor: pointer; font: inherit; color: inherit; }
+.stat-v { font-size: 1.6rem; font-weight: 800; }
+.stat-k { font-size: 0.9rem; color: var(--muted); }
+
+/* ---------- মতামতের তারা ---------- */
+.stars { display: flex; gap: 6px; }
+.star { font-size: 2rem; line-height: 1; background: none; border: none; cursor: pointer; color: #d6d3e6; padding: 2px 4px; }
+.star.on { color: #f59e0b; }
