@@ -165,3 +165,20 @@ h3.sub { font-size: 1.1rem; margin: 4px 0 10px; }
 .stars { display: flex; gap: 6px; }
 .star { font-size: 2rem; line-height: 1; background: none; border: none; cursor: pointer; color: #d6d3e6; padding: 2px 4px; }
 .star.on { color: #f59e0b; }
+
+/* ---------- বুকিংয়ের নতুন অবস্থা ---------- */
+.card.st-contacted { border-left-color: var(--purple, #8b5cf6); }
+.card.st-ongoing { border-left-color: var(--teal); }
+.badge.contacted { background: #ede9fe; color: #6d28d9; }
+.badge.ongoing { background: #ccfbf1; color: #0f766e; }
+
+/* ---------- রক্তচাপ ও সুগারের গ্রাফ ---------- */
+.chart-holder:empty { display: none; }
+.chart-box { margin: 10px 0 14px; }
+.chart { margin: 8px 0 14px; }
+.chart-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 4px; }
+.chart-svg { display: block; width: 100%; max-width: 520px; height: auto; background: #fafaff; border-radius: 12px; }
+.chart-grid { stroke: #e5e7eb; stroke-width: 1; }
+.chart-ax { font-size: 10px; fill: #6b7280; font-family: inherit; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+.chart-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
