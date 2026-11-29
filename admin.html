@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=4">
+<link rel="stylesheet" href="css/app.css?v=5">
 </head>
 <body>
 <header class="app-bar">
@@ -34,6 +34,7 @@
   <button class="tab" type="button" data-tab="attendance">হাজিরা</button>
   <button class="tab" type="button" data-tab="feedback">মতামত</button>
   <button class="tab" type="button" data-tab="users">ব্যবহারকারী <span class="count" id="pendingCount"></span></button>
+  <button class="tab" type="button" data-tab="tips">স্বাস্থ্য টিপস</button>
   <button class="tab" type="button" data-tab="notice">নোটিশ ও সেটিংস</button>
   <button class="tab" type="button" data-tab="logs">কার্যক্রমের খাতা</button>
 </nav>
@@ -54,6 +55,15 @@
       </div>
       <p class="msg" id="expMsg"></p>
       <p class="small">ফাইলে রোগীর ব্যক্তিগত তথ্য থাকে। নিরাপদ জায়গায় রাখুন, কাউকে পাঠানোর আগে ভেবে নিন।</p>
+    </div>
+    <div class="card" id="backupBox">
+      <h3 class="sub">সব তথ্যের ব্যাকআপ</h3>
+      <div class="warn-box">এই ফাইলে সব রোগীর নাম, মোবাইল নম্বর, রোগের বিবরণ ও টাকার হিসাব থাকে। শুধু নিজের কাছে নিরাপদ জায়গায় রাখুন; হোয়াটসঅ্যাপ, ফেসবুক বা অন্য কাউকে পাঠাবেন না।</div>
+      <div class="card-actions">
+        <button class="btn btn-main btn-sm" type="button" id="backupBtn">সব তথ্যের ব্যাকআপ ডাউনলোড করুন</button>
+      </div>
+      <p class="msg" id="backupMsg"></p>
+      <p class="small">একটি JSON ফাইল নামবে (নামে আজকের তারিখ থাকবে)। এটি শুধু সংরক্ষণের কপি; এই ফাইল থেকে সাইটে তথ্য ফেরত তোলার বোতাম নেই। মাসে অন্তত একবার নামিয়ে রাখুন।</p>
     </div>
     <div class="info-box">টাকার হিসাব প্রতিটি রোগীর "বিল ও টাকা জমা" অংশ থেকে আসে। কোনো ঘরে চাপ দিলে সেই তালিকায় যাবে।</div>
   </section>
@@ -79,6 +89,11 @@
 
   <section id="tab-bookings" class="hidden">
     <div class="sec-title"><h2>বুকিং তালিকা</h2></div>
+    <div class="info-box">এখানে অবস্থা বদলালে গ্রাহক "বুকিং ট্র্যাক করুন" পাতায় (track.html) বুকিং নম্বর দিয়ে সেটি দেখতে পান। সেখানে শুধু অবস্থা ও আপনার লেখা ছোট বার্তা দেখায়; নাম, মোবাইল বা ঠিকানা নয়।</div>
+    <div class="card-actions" style="margin:0 0 12px">
+      <button class="btn btn-soft btn-sm" type="button" id="trackBackfillBtn">পুরনো বুকিংয়ের ট্র্যাকিং তৈরি করুন</button>
+    </div>
+    <p class="msg" id="trackBackfillMsg"></p>
     <div class="chips" id="bookingChips"></div>
     <div class="list" id="bookingList"><div class="loading">লোড হচ্ছে…</div></div>
   </section>
@@ -119,6 +134,15 @@
     </div>
     <div class="info-box">নার্স ও রোগীর অভিভাবকরা নিজে আবেদন করতে পারেন; আপনি অনুমোদন না দেওয়া পর্যন্ত তাঁরা কিছুই দেখতে পান না। নতুন আবেদন সবার উপরে দেখাবে। চাইলে এখান থেকেও অ্যাকাউন্ট খুলে দিতে পারেন।</div>
     <div class="list" id="userList"><div class="loading">লোড হচ্ছে…</div></div>
+  </section>
+
+  <section id="tab-tips" class="hidden">
+    <div class="sec-title">
+      <h2>স্বাস্থ্য টিপস</h2>
+      <button class="btn btn-main btn-sm" type="button" id="tipNewBtn">+ নতুন টিপস</button>
+    </div>
+    <div class="info-box">চালু থাকা টিপসগুলো মূল পেজের "স্বাস্থ্য টিপস" অংশে দেখায় (সর্বোচ্চ ১২টি)। কোনো টিপস চালু না থাকলে অংশটি দেখায় না।</div>
+    <div class="list" id="tipList"><div class="empty">এই ট্যাব খুললে তালিকা লোড হবে।</div></div>
   </section>
 
   <section id="tab-attendance" class="hidden">
@@ -185,9 +209,11 @@
 <script src="js/firebase-config.js"></script>
 <script src="js/common.js?v=6"></script>
 <script src="js/care.js?v=1"></script>
-<script src="js/extra.js?v=1"></script>
-<script src="js/admin.js?v=8"></script>
+<script src="js/extra.js?v=2"></script>
+<script src="js/chart.js?v=1"></script>
+<script src="js/admin.js?v=9"></script>
 <script src="js/admin2.js?v=1"></script>
 <script src="js/admin3.js?v=1"></script>
+<script src="js/admin4.js?v=1"></script>
 </body>
 </html>

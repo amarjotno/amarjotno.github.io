@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>বুকিং ট্র্যাক করুন | আমার যত্ন নার্সিং হোম সার্ভিস</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css?v=5">
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login-card">
+    <img class="logo" src="img/logo.jpg" alt="আমার যত্ন">
+    <h1>বুকিং ট্র্যাক করুন</h1>
+    <p class="sub">আমার যত্ন নার্সিং হোম সার্ভিস</p>
+
+    <form class="f" id="trackForm" novalidate>
+      <div class="info-box">বুকিং করার সময় যে নম্বরটি পেয়েছিলেন (যেমন AJ-261129-K7QXM) সেটি লিখুন। এখানে শুধু বুকিংয়ের অবস্থা দেখায়; নাম, মোবাইল বা ঠিকানা দেখায় না।</div>
+      <label>বুকিং নম্বর
+        <input type="text" id="trackNo" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="AJ-000000-XXXXX" required>
+      </label>
+      <button class="btn btn-main btn-block" type="submit" id="trackBtn">অবস্থা দেখুন</button>
+      <p class="msg" id="trackMsg" role="alert"></p>
+    </form>
+
+    <div id="trackResult" class="f hidden" role="status"></div>
+
+    <p class="center" style="margin-top:14px"><a class="btn btn-soft" href="tel:01772846012">অফিসে কল করুন: 01772846012</a></p>
+    <p class="center"><a class="link-btn" href="index.html">মূল পেজে ফিরে যান</a></p>
+  </div>
+</div>
+<noscript><div class="setup"><div class="warn-box">এই পেজটি চালাতে ব্রাউজারে জাভাস্ক্রিপ্ট চালু থাকতে হবে।</div></div></noscript>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/track.js?v=1"></script>
+</body>
+</html>
