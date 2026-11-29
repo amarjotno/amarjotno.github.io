@@ -462,6 +462,7 @@
   body.v-seba [data-view]:not([data-view="seba"]),
   body.v-booking [data-view]:not([data-view="booking"]),
   body.v-team [data-view]:not([data-view="team"]),
+  body.v-login [data-view]:not([data-view="login"]),
   body.v-more [data-view]:not([data-view="more"]) { display:none !important; }
   .team-empty { display:none; padding:70px 0 10px; text-align:center; }
   .team-empty p { max-width:520px; margin:14px auto 0; color:var(--muted); font-size:1.05rem; }
@@ -490,14 +491,30 @@
   #trackResult p { margin:6px 0; }
   #trackResult .row { display:flex; gap:10px; font-size:.93rem; margin-top:4px; }
   #trackResult .row .k { color:var(--muted); flex:0 0 auto; }
+  /* লগইন ভাগ: সব লগইন, নার্সের আবেদন ও বুকিং ট্র্যাক এক জায়গায় */
+  .login-view { padding:60px 0 80px; }
+  .login-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:16px; max-width:900px; margin:0 auto; }
+  .login-card { display:flex; align-items:center; gap:14px; min-height:88px; padding:16px 18px; border-radius:20px; background:#fff;
+    border:1.5px solid var(--line); box-shadow:0 10px 26px rgba(31,29,58,0.07); text-decoration:none; color:inherit;
+    transition:transform .15s ease, border-color .15s ease; -webkit-tap-highlight-color:transparent; }
+  .login-card:hover, .login-card:focus-visible { border-color:var(--pink); transform:translateY(-2px); }
+  .login-card .lc-ic { flex:0 0 auto; width:54px; height:54px; border-radius:16px; display:grid; place-items:center; font-size:1.7rem; background:var(--c, #ffe4ec); }
+  .login-card .lc-tx { flex:1 1 auto; min-width:0; }
+  .login-card strong { display:block; font-size:1.12rem; font-weight:800; line-height:1.35; }
+  .login-card .lc-sub { display:block; margin-top:2px; color:var(--muted); font-size:.9rem; line-height:1.45; }
+  .login-card .lc-go { flex:0 0 auto; color:var(--pink); font-size:1.6rem; font-weight:800; line-height:1; }
+  .login-note { max-width:600px; margin:20px auto 0; text-align:center; color:var(--muted); font-size:.93rem; }
+  .ft-login.ft-login-sm { padding:7px 20px; font-size:.9rem; font-weight:600; }
+  @media (max-width: 1100px) and (min-width: 961px) { .menu { gap:14px; } .menu a { font-size:.9rem; } }
   /* নিচের মেনু (ফোন) */
   .vnav { display:none; }
   @media (max-width: 960px) {
-    .vnav { display:flex; position:fixed; left:0; right:0; bottom:0; z-index:70; background:rgba(255,253,248,0.97);
+    .vnav { display:flex; position:fixed; left:0; right:0; bottom:0; z-index:70; background:#fffdf8;
       border-top:1px solid var(--line); box-shadow:0 -6px 20px rgba(31,29,58,0.08);
       padding-bottom:env(safe-area-inset-bottom, 0px); padding-left:env(safe-area-inset-left, 0px); padding-right:env(safe-area-inset-right, 0px); }
     .vnav a { flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
-      min-height:58px; padding:6px 2px; text-decoration:none; color:var(--muted); font-size:.8rem; font-weight:700; -webkit-tap-highlight-color:transparent; }
+      min-height:58px; padding:6px 2px; text-decoration:none; color:var(--muted); font-size:.8rem; font-weight:700; -webkit-tap-highlight-color:transparent;
+      white-space:nowrap; overflow:hidden; }
     .vnav .vi { font-size:1.25rem; line-height:1.2; filter:grayscale(1); opacity:.7; }
     .vnav a.on { color:var(--pink); box-shadow:inset 0 3px 0 var(--pink); }
     .vnav a.on .vi { filter:none; opacity:1; }
@@ -506,6 +523,12 @@
     .hero-call { display:inline-flex; }
     body.v-home .hero { padding-top:24px; padding-bottom:24px; }
     body.v-home .hero-banner { max-height:34vh; width:auto; max-width:100%; margin:0 auto; display:block; }
+    .login-view { padding:36px 0 40px; }
+  }
+  /* ছয়টি মেনু সরু ফোনেও (৩২০-৪০০px) এক সারিতে ধরে */
+  @media (max-width: 400px) {
+    .vnav a { font-size:.72rem; padding:6px 0; }
+    .vnav .vi { font-size:1.12rem; }
   }
 </style>
 </head>
@@ -515,6 +538,7 @@
 (function () {
   var MAP = { home: "home", top: "home", seba: "seba", packages: "seba", services: "seba", gallery: "seba",
     booking: "booking", trackbox: "booking", team: "team", why: "team",
+    login: "login", logins: "login", signin: "login", account: "login",
     more: "more", faq: "more", tips: "more", notice: "more", contact: "more" };
   window.AJ_VIEW_MAP = MAP;
   var h = "";
@@ -532,6 +556,130 @@
     <div class="nt-bar"><span id="ntBar"></span></div>
   </div>
 </div>
+<script src="js/firebase-config.js"></script>
+<script id="noticeScript">
+/* নোটিশ: একটাই নোটিশ। লেখা অ্যাডমিন প্যানেলের "নোটিশ ও সেটিংস" থেকে বদলানো বা বন্ধ করা যায়।
+   - ক্রস, বাইরে চাপ বা Esc দিয়ে বন্ধ করা যায়; ৩ সেকেন্ডের বেশি থাকে না; এক পাতায় একবারই দেখায়।
+   - পাতার শুরুতেই (Firebase SDK নামার অপেক্ষা না করে) সরাসরি একটি ছোট অনুরোধে site/notice পড়ে।
+   - ৩ সেকেন্ডের মধ্যে উত্তর না এলে, নোটিশ বন্ধ থাকলে বা না থাকলে কিছুই দেখায় না (পুরোনো বা বানানো লেখা কখনো নয়)।
+   - Firestore-এর লেখা সবসময় textContent দিয়ে বসে। */
+(function () {
+  "use strict";
+  var NOTICE_SECONDS = 3;  // নোটিশ এর বেশি সময় থাকে না
+  var WAIT_MS = 3000;      // এর মধ্যে উত্তর না এলে কিছুই দেখায় না
+  var overlay = document.getElementById("ntOverlay");
+  if (!overlay) return;
+  var closeBtn = document.getElementById("ntClose"), countEl = document.getElementById("ntCount"),
+    bar = document.getElementById("ntBar"), titleEl = document.getElementById("ntTitle"), textEl = document.getElementById("ntText");
+  var state = "waiting"; // waiting -> shown -> closed, অথবা waiting -> none
+  var timer = null, tick = null, deadline = null, aborter = null;
+  var restFailed = false, sdkLoaded = false, sdkTried = false;
+
+  function toBn(n) { return String(n).replace(/\d/g, function (d) { return "০১২৩৪৫৬৭৮৯"[d]; }); }
+  function txt(v, max) { return typeof v === "string" ? v.trim().slice(0, max) : ""; }
+  function stopWaiting() {
+    clearTimeout(deadline);
+    if (aborter) { try { aborter.abort(); } catch (e) { /* ignore */ } aborter = null; }
+  }
+  function giveUp() { if (state === "waiting") { state = "none"; stopWaiting(); } }
+  function close() {
+    if (state !== "shown") return;
+    state = "closed";
+    clearTimeout(timer); clearInterval(tick);
+    overlay.classList.add("hidden");
+  }
+  // n = { enabled, title, text }; চালু ও লেখা থাকলে একবারই দেখায়
+  function show(n) {
+    if (state !== "waiting") return false;
+    var title = txt(n && n.title, 120), text = txt(n && n.text, 1000);
+    if (!n || n.enabled !== true || (!title && !text)) { giveUp(); return false; }
+    state = "shown"; stopWaiting();
+    titleEl.textContent = title || "ঘোষণা";
+    textEl.textContent = text;
+    closeBtn.classList.remove("hidden");
+    bar.style.animation = "none"; void bar.offsetWidth;
+    bar.style.animation = "ntShrink " + NOTICE_SECONDS + "s linear forwards";
+    var left = NOTICE_SECONDS;
+    countEl.classList.remove("hidden");
+    countEl.textContent = toBn(left);
+    tick = setInterval(function () { left--; if (left > 0) countEl.textContent = toBn(left); }, 1000);
+    overlay.classList.remove("hidden");
+    timer = setTimeout(close, NOTICE_SECONDS * 1000);
+    return true;
+  }
+  closeBtn.addEventListener("click", close);
+  overlay.addEventListener("click", function (e) { if (e.target === overlay) close(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+
+  // REST উত্তরের { fields: { enabled: { booleanValue }, title: { stringValue }, ... } } থেকে সাধারণ অবজেক্ট
+  function fromRest(json) {
+    var f = json && json.fields;
+    if (!f || typeof f !== "object") return null;
+    return {
+      enabled: !!(f.enabled && f.enabled.booleanValue === true),
+      title: f.title ? f.title.stringValue : "",
+      text: f.text ? f.text.stringValue : ""
+    };
+  }
+  function config() {
+    var c = window.AJ_FIREBASE_CONFIG;
+    if (!c || typeof c.projectId !== "string" || !c.projectId || c.projectId.indexOf("PASTE_HERE") !== -1) return null;
+    return c;
+  }
+  function restGet(cfg, withKey) {
+    var url = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(cfg.projectId) +
+      "/databases/(default)/documents/site/notice";
+    if (withKey) url += "?key=" + encodeURIComponent(cfg.apiKey);
+    var opt = { cache: "no-store", credentials: "omit" };
+    if (aborter) opt.signal = aborter.signal;
+    return fetch(url, opt).then(function (r) {
+      if (r.status === 404) return { missing: true }; // নোটিশ ডকুমেন্টই নেই
+      if (!r.ok) throw new Error("http " + r.status);
+      return r.json();
+    });
+  }
+  // REST ব্যর্থ হলে (যেমন কোনো ব্রাউজার অনুরোধটি আটকালে) লোড হওয়া SDK দিয়ে একবার চেষ্টা
+  function trySdk() {
+    if (state !== "waiting" || sdkTried || !restFailed || !sdkLoaded) return;
+    sdkTried = true;
+    try {
+      var cfg = config();
+      if (!cfg || typeof firebase === "undefined" || !firebase.firestore) { giveUp(); return; }
+      if (!firebase.apps.length) firebase.initializeApp(cfg);
+      firebase.firestore().collection("site").doc("notice").get().then(function (d) {
+        if (d.exists) show(d.data()); else giveUp();
+      }).catch(giveUp);
+    } catch (e) { giveUp(); }
+  }
+  function start() {
+    var cfg = config();
+    if (!cfg) { giveUp(); return; }
+    deadline = setTimeout(giveUp, WAIT_MS);
+    if (typeof fetch !== "function") { restFailed = true; return; } // SDK লোড হলে trySdk চলবে
+    try { aborter = typeof AbortController === "function" ? new AbortController() : null; } catch (e) { aborter = null; }
+    var hasKey = typeof cfg.apiKey === "string" && cfg.apiKey && cfg.apiKey.indexOf("PASTE_HERE") === -1;
+    var p;
+    try { p = hasKey ? restGet(cfg, true).catch(function () { return restGet(cfg, false); }) : restGet(cfg, false); }
+    catch (e) { p = Promise.reject(e); }
+    p.then(function (json) {
+      if (state !== "waiting") return;
+      if (json && json.missing) { giveUp(); return; }
+      var n = fromRest(json);
+      if (n) show(n); else giveUp();
+    }).catch(function () {
+      if (state !== "waiting") return;
+      restFailed = true; trySdk();
+    });
+  }
+  window.AJ_NOTICE = {
+    state: function () { return state; },
+    fromRest: fromRest,
+    sdkReady: function () { sdkLoaded = true; trySdk(); },
+    SECONDS: NOTICE_SECONDS, WAIT_MS: WAIT_MS
+  };
+  start();
+})();
+</script>
 
 <header id="top">
   <div class="container nav">
@@ -547,6 +695,7 @@
       <a href="#seba" data-go="seba">সেবা</a>
       <a href="#booking" data-go="booking">বুকিং</a>
       <a href="#team" data-go="team">টিম</a>
+      <a href="#login" data-go="login">লগইন</a>
       <a href="#more" data-go="more">আরও</a>
       <a class="cta-call" href="tel:01772846012">📞 কল করুন</a>
     </nav>
@@ -910,6 +1059,24 @@
   </div>
 </section>
 
+<!-- লগইন: সব লগইন, নার্সের আবেদন ও বুকিং ট্র্যাক আলাদা একটি ভাগে -->
+<section id="login" class="login-view" data-view="login">
+  <div class="container">
+    <div class="sec-head">
+      <span class="eyebrow">লগইন</span>
+      <h2>কোন পাতায় যেতে চান?</h2>
+    </div>
+    <div class="login-grid">
+      <a class="login-card" id="loginFamily" href="login.html" style="--c:#ffe4ec"><span class="lc-ic" aria-hidden="true">👨‍👩‍👧</span><span class="lc-tx"><strong>রোগীর অভিভাবক লগইন</strong><span class="lc-sub">নিজের রোগীর সেবার তথ্য দেখতে</span></span><span class="lc-go" aria-hidden="true">›</span></a>
+      <a class="login-card" id="loginNurse" href="login.html" style="--c:#dbeafe"><span class="lc-ic" aria-hidden="true">👩‍⚕️</span><span class="lc-tx"><strong>নার্স লগইন</strong><span class="lc-sub">আমাদের নার্সদের জন্য, নিজের রোগী ও ডিউটির কাজে</span></span><span class="lc-go" aria-hidden="true">›</span></a>
+      <a class="login-card" id="loginAdmin" href="login.html" style="--c:#fef3c7"><span class="lc-ic" aria-hidden="true">🛡️</span><span class="lc-tx"><strong>অ্যাডমিন লগইন</strong><span class="lc-sub">শুধু অফিস ও পরিচালকের জন্য</span></span><span class="lc-go" aria-hidden="true">›</span></a>
+      <a class="login-card" id="loginSignup" href="signup.html" style="--c:#dcfce7"><span class="lc-ic" aria-hidden="true">📝</span><span class="lc-tx"><strong>নার্স হিসেবে যোগ দিন (আবেদন)</strong><span class="lc-sub">নতুন নার্সরা সিভি দিয়ে এখানে আবেদন করবেন</span></span><span class="lc-go" aria-hidden="true">›</span></a>
+      <a class="login-card" id="loginTrack" href="#trackbox" style="--c:#ede9fe"><span class="lc-ic" aria-hidden="true">🔎</span><span class="lc-tx"><strong>বুকিং ট্র্যাক করুন</strong><span class="lc-sub">বুকিং নম্বর দিয়ে বুকিংয়ের অবস্থা দেখতে</span></span><span class="lc-go" aria-hidden="true">›</span></a>
+    </div>
+    <p class="login-note">সবাই একই পাতা থেকে লগইন করবেন, অ্যাকাউন্ট অনুযায়ী নিজের পাতায় যাবেন।</p>
+  </div>
+</section>
+
 <!-- FAQ -->
 <section id="faq" data-view="more">
   <div class="container">
@@ -1036,7 +1203,7 @@
         <p>📞 <a href="tel:01772846012">01772846012</a><br>✉️ <a href="mailto:nurserejuwan@gmail.com">nurserejuwan@gmail.com</a><br>📍 নওগাঁ সদর, নওগাঁ<br>📘 <a href="https://www.facebook.com/amrjotno" target="_blank" rel="noopener">fb/amarjotno</a></p>
       </div>
     </div>
-    <div class="ft-bottom">© আমার যত্ন নার্সিং হোম সার্ভিস। সর্বস্বত্ব সংরক্ষিত।<a class="ft-login" href="login.html">রোগীর অভিভাবক লগইন</a><a class="ft-login" href="login.html">নার্স / অ্যাডমিন লগইন</a><a class="ft-login" href="track.html">বুকিং ট্র্যাক করুন</a><a class="ft-login" href="signup.html">নার্স হিসেবে যোগ দিন</a></div>
+    <div class="ft-bottom">© আমার যত্ন নার্সিং হোম সার্ভিস। সর্বস্বত্ব সংরক্ষিত।<a class="ft-login ft-login-sm" href="#login">লগইন</a></div>
   </div>
 </footer>
 
@@ -1045,6 +1212,7 @@
   <a href="#seba" data-go="seba"><span class="vi" aria-hidden="true">🩺</span><span>সেবা</span></a>
   <a href="#booking" data-go="booking"><span class="vi" aria-hidden="true">📝</span><span>বুকিং</span></a>
   <a href="#team" data-go="team"><span class="vi" aria-hidden="true">👩‍⚕️</span><span>টিম</span></a>
+  <a href="#login" data-go="login"><span class="vi" aria-hidden="true">🔑</span><span>লগইন</span></a>
   <a href="#more" data-go="more"><span class="vi" aria-hidden="true">☰</span><span>আরও</span></a>
 </nav>
 
@@ -1200,92 +1368,9 @@
   });
 </script>
 
-<script src="js/firebase-config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script>
-  // ===== নোটিশ সিস্টেম =====
-  // Firebase কনফিগ এখন js/firebase-config.js ফাইলে (সব পেজ একই কনফিগ পড়ে)
-  const NOTICE_FIREBASE_CONFIG = window.AJ_FIREBASE_CONFIG || { apiKey: "PASTE_HERE" };
-
-  // একটাই নোটিশ: অ্যাডমিন প্যানেলের "নোটিশ ও সেটিংস" থেকে বদলানো যায়।
-  // ক্রস দিয়ে বন্ধ করা যায়, আর ৩ সেকেন্ডের বেশি থাকে না।
-  const UPDATE_DEFAULT = {
-    enabled: true,
-    title: "আমার যত্ন নার্সিং হোম সার্ভিস",
-    text: "নওগাঁ জেলায় বাড়িতে নার্সিং সেবা।\nবুকিং ও পরামর্শের জন্য কল করুন: 01772846012"
-  };
-  const NOTICE_SECONDS = 3;
-
-  (function () {
-    const overlay = document.getElementById("ntOverlay");
-    const box = overlay.querySelector(".nt-box");
-    const closeBtn = document.getElementById("ntClose");
-    const countEl = document.getElementById("ntCount");
-    const bar = document.getElementById("ntBar");
-    const toBn = (n) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
-
-    let timer = null, tick = null, currentResolve = null;
-
-    function finish() {
-      clearTimeout(timer); clearInterval(tick);
-      overlay.classList.add("hidden");
-      if (currentResolve) { const r = currentResolve; currentResolve = null; r(); }
-    }
-
-    // একটি নোটিশ দেখাবে এবং বন্ধ হলে resolve হবে
-    function showOne(n, seconds, closable) {
-      return new Promise((resolve) => {
-        currentResolve = resolve;
-        document.getElementById("ntTitle").textContent = n.title || "ঘোষণা";
-        document.getElementById("ntText").textContent = n.text || "";
-        closeBtn.classList.toggle("hidden", !closable);
-
-        // প্রগ্রেস বার রিস্টার্ট
-        bar.style.animation = "none"; void bar.offsetWidth;
-        bar.style.animation = "ntShrink " + seconds + "s linear forwards";
-
-        // কাউন্টডাউন
-        let left = seconds;
-        countEl.classList.remove("hidden");
-        countEl.textContent = toBn(left);
-        tick = setInterval(() => {
-          left--;
-          if (left > 0) countEl.textContent = toBn(left);
-        }, 1000);
-
-        overlay.classList.remove("hidden");
-        timer = setTimeout(finish, seconds * 1000);
-        overlay._closable = closable;
-      });
-    }
-
-    closeBtn.addEventListener("click", () => { if (overlay._closable) finish(); });
-    overlay.addEventListener("click", (e) => { if (e.target === overlay && overlay._closable) finish(); });
-
-    async function getUpdateNotice() {
-      const configured = !Object.values(NOTICE_FIREBASE_CONFIG).includes("PASTE_HERE");
-      if (!configured || typeof firebase === "undefined") return UPDATE_DEFAULT;
-      try {
-        if (!firebase.apps.length) firebase.initializeApp(NOTICE_FIREBASE_CONFIG);
-        const d = await firebase.firestore().collection("site").doc("notice").get();
-        return d.exists ? d.data() : UPDATE_DEFAULT;
-      } catch (err) {
-        return UPDATE_DEFAULT;
-      }
-    }
-
-    async function runNotices() {
-      await new Promise((r) => setTimeout(r, 700));
-      const n = await getUpdateNotice();
-      if (n && n.enabled && (n.text || n.title)) {
-        await showOne(n, NOTICE_SECONDS, true);
-      }
-    }
-
-    runNotices();
-  })();
-</script>
+<script id="noticeSdk">if (window.AJ_NOTICE) window.AJ_NOTICE.sdkReady(); /* REST ব্যর্থ হলে নোটিশ SDK দিয়ে পড়া হয় */</script>
 <script id="teamScript">
 /* আমাদের টিম: শুধু প্রকাশযোগ্য তথ্য। Firestore-এর লেখা সবসময় textContent দিয়ে বসে, কখনো HTML হিসেবে নয়। */
 (function () {
@@ -1458,13 +1543,13 @@
 })();
 </script>
 <script id="viewScript">
-/* মেনু অনুযায়ী ভাগ: #home, #seba, #booking, #team, #more। অজানা বা খালি হ্যাশ = হোম।
+/* মেনু অনুযায়ী ভাগ: #home, #seba, #booking, #team, #login, #more। অজানা বা খালি হ্যাশ = হোম।
    পুরোনো লিংক (#packages, #faq, #booking ...) ঠিক ভাগটি খুলে সেই অংশে নিয়ে যায়। ফোনের ব্যাক বোতাম আগের ভাগে ফেরায়। */
 (function () {
   "use strict";
   var MAP = window.AJ_VIEW_MAP || {};
-  var VIEWS = ["home", "seba", "booking", "team", "more"];
-  var TITLES = { home: "হোম", seba: "সেবা", booking: "বুকিং", team: "টিম", more: "আরও" };
+  var VIEWS = ["home", "seba", "booking", "team", "login", "more"];
+  var TITLES = { home: "হোম", seba: "সেবা", booking: "বুকিং", team: "টিম", login: "লগইন", more: "আরও" };
   var current = "";
   function hashKey() {
     try { return decodeURIComponent(String(window.location.hash || "").replace(/^#/, "")); } catch (e) { return ""; }
@@ -1502,6 +1587,11 @@
     show(viewOf(key), key);
   }
   window.addEventListener("hashchange", route);
+  // সরাসরি #login, #booking, #team লিংকে এলে ব্রাউজার নিজে ওই অংশে স্ক্রল করে শিরোনামটি উপরের বারের নিচে ঢেকে দেয়; তাই লোড শেষে আবার উপরে
+  window.addEventListener("load", function () {
+    var k = hashKey();
+    if (!k || k === "top" || VIEWS.indexOf(k) !== -1) { toTop(); setTimeout(toTop, 80); }
+  });
   // একই ভাগের মেনুতে আবার চাপলে উপরে ফিরে যায়
   document.addEventListener("click", function (e) {
     var a = e.target && e.target.closest ? e.target.closest("a[data-go]") : null;
