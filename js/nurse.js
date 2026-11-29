@@ -156,6 +156,7 @@
         return visits.add(d).then(function (r) { if (AJ.log) AJ.log("visit-add", p.id, d.service); return r; });
       }
     });
+    var chart = AJ.vitalsMount ? AJ.vitalsMount() : null; // রক্তচাপ ও সুগারের গ্রাফ
     var o = { canAdd: true, canTick: true, canDelete: false, uid: me.uid, name: profile.name || "" };
     var meds = AJ.medsSection(p.id, o), tests = AJ.testsSection(p.id, o);
     var body = h("div", {},
@@ -166,12 +167,14 @@
       form,
       h("hr", { class: "sep" }),
       h("h3", { class: "sub", text: "আগের ভিজিট" }),
+      chart ? chart.el : null,
       visitList,
       h("hr", { class: "sep" }), meds.el,
       h("hr", { class: "sep" }), tests.el);
     if (window.AJ.attendanceBox) body.insertBefore(AJ.attendanceBox(p, me, profile), body.children[2]);
     var unsub = visits.orderBy("visitAt", "desc").limit(50).onSnapshot(function (snap) {
       AJ.clear(visitList);
+      if (chart) chart.update(snap.docs.map(function (d) { return d.data(); }));
       if (snap.empty) { visitList.appendChild(h("div", { class: "empty", text: "এখনো কোনো ভিজিট লেখা হয়নি।" })); return; }
       snap.docs.forEach(function (d) { visitList.appendChild(AJ.visitCard(d.data())); });
     }, function (err) {

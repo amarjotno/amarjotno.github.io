@@ -31,6 +31,7 @@
     var status = h("div", { class: "loading", text: "লোড হচ্ছে…" });
     var more = h("button", { class: "btn btn-soft btn-block hidden", type: "button", text: "আরও পুরোনো রেকর্ড দেখুন" });
     var last = null, count = 0;
+    var chart = AJ.vitalsMount ? AJ.vitalsMount() : null, seen = []; // রক্তচাপ ও সুগারের গ্রাফ (লোড হওয়া রেকর্ড থেকে)
     var base = db.collection("patients").doc(id).collection("visits").orderBy("visitAt", "desc");
 
     function load() {
@@ -38,7 +39,8 @@
       var q = last ? base.startAfter(last).limit(PAGE) : base.limit(PAGE);
       q.get().then(function (snap) {
         status.classList.add("hidden");
-        snap.docs.forEach(function (d) { list.appendChild(AJ.visitCard(d.data())); count++; });
+        snap.docs.forEach(function (d) { list.appendChild(AJ.visitCard(d.data())); seen.push(d.data()); count++; });
+        if (chart) chart.update(seen);
         if (snap.docs.length) last = snap.docs[snap.docs.length - 1];
         if (!count) { status.className = "empty"; status.textContent = "এখনো কোনো সেবার রেকর্ড লেখা হয়নি।"; }
         more.classList.toggle("hidden", snap.docs.length < PAGE);
@@ -62,6 +64,7 @@
       h("h3", { class: "sub", style: "margin-top:16px", text: "বিল ও পেমেন্ট" }),
       AJ.billSummaryBox(id),
       h("h3", { class: "sub", style: "margin-top:16px", text: "সেবার ইতিহাস (নতুন থেকে পুরোনো)" }),
+      chart ? chart.el : null,
       list, status, h("div", { style: "margin-top:12px" }, more),
       h("hr", { class: "sep" }), AJ.medsSection(id, ro).el,
       h("hr", { class: "sep" }), AJ.testsSection(id, ro).el);

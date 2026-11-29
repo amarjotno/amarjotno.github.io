@@ -9,7 +9,9 @@
     bookings: [], patients: [], users: [], team: {}, contacts: {}, visits: [], visitsLoaded: false, visitsNurse: "",
     bookingFilter: "new", patientFilter: "active", patientSearch: ""
   };
-  var BOOKING_STATUS = { "new": "নতুন", confirmed: "নিশ্চিত", done: "সম্পন্ন", cancelled: "বাতিল" };
+  // বুকিংয়ের অবস্থা। একই মান tracking/{বুকিং নম্বর}-এও লেখা হয়, যেটি গ্রাহক track.html-এ দেখেন।
+  var BOOKING_STATUS = { "new": "নতুন", contacted: "যোগাযোগ করা হয়েছে", confirmed: "নিশ্চিত", ongoing: "সেবা চলছে", done: "সম্পন্ন", cancelled: "বাতিল" };
+  var TRACK_ID = /^AJ-[0-9]{6}-[A-Z0-9]{5}$/;
   var PACKAGES = ["রেস্ট পেশেন্ট কেয়ার", "ডেইলি মেডিসিন", "ইনজেকশন সেবা", "পার্সোনাল হাইজিন"];
   var DURATIONS = ["৬ ঘণ্টা", "১২ ঘণ্টা", "২৪ ঘণ্টা", "মাসিক"];
 
@@ -23,6 +25,8 @@
     $("patientSearch").addEventListener("input", function () { S.patientSearch = this.value.trim().toLowerCase(); renderPatients(); });
     $("visitsReload").addEventListener("click", function () { loadVisits(); });
     $("visitsNurse").addEventListener("change", function () { S.visitsNurse = this.value; renderVisits(); });
+    var tb = $("trackBackfillBtn");
+    if (tb) tb.addEventListener("click", function () { trackBackfill(tb, $("trackBackfillMsg")); });
   });
 
   // ---------- ট্যাব ----------
@@ -41,6 +45,7 @@
     });
     AJA.showTab = showTab; AJA.db = db; AJA.me = me; AJA.profile = profile; AJA.FV = FV;
     AJA.userById = userById; AJA.patientById = patientById; AJA.patientSheet = patientSheet;
+    AJA.BOOKING_STATUS = BOOKING_STATUS;
     AJA.label = function (p) { return (p.name || "") + (p.patientNo ? " (" + p.patientNo + ")" : ""); };
     AJA.ready.forEach(function (f) { f(); });
   }
@@ -171,7 +176,8 @@
 
   // ================= বুকিং =================
   function renderBookings() {
-    var counts = { all: S.bookings.length, "new": 0, confirmed: 0, done: 0, cancelled: 0 };
+    var counts = { all: S.bookings.length };
+    Object.keys(BOOKING_STATUS).forEach(function (k) { counts[k] = 0; });
     S.bookings.forEach(function (b) { if (counts[b.status] !== undefined) counts[b.status]++; });
     $("newCount").textContent = counts["new"] ? "(" + AJ.bn(counts["new"]) + ")" : "";
     var opts = [{ key: "all", label: "সব (" + AJ.bn(counts.all) + ")" }];
@@ -197,8 +203,12 @@
     sel.addEventListener("change", function () {
       var next = sel.value;
       sel.disabled = true;
-      db.collection("bookings").doc(b.id).update({ status: next, updatedAt: AJ.now(), updatedBy: me.uid })
-        .then(function () { AJ.toast("বুকিংয়ের অবস্থা: " + BOOKING_STATUS[next]); })
+      // বুকিং ও গ্রাহকের ট্র্যাকিং একসাথে বদলায় (ট্র্যাকিংয়ে শুধু অবস্থা যায়, ব্যক্তিগত তথ্য নয়)
+      var batch = db.batch();
+      batch.update(db.collection("bookings").doc(b.id), { status: next, updatedAt: AJ.now(), updatedBy: me.uid });
+      if (TRACK_ID.test(b.id)) batch.set(db.collection("tracking").doc(b.id), { status: next, updatedAt: AJ.now() }, { merge: true });
+      batch.commit()
+        .then(function () { AJ.toast("বুকিংয়ের অবস্থা: " + BOOKING_STATUS[next]); if (AJ.log) AJ.log("booking-status", "", b.id + " " + next); })
         .catch(function (err) { sel.value = st; AJ.toast(AJ.errText(err), true); })
         .then(function () { sel.disabled = false; });
     });
@@ -216,13 +226,62 @@
         sel,
         h("button", { class: "btn btn-soft btn-sm", type: "button", text: "রোগী হিসেবে যোগ করুন",
           onclick: function () { patientSheet(null, b); } }),
+        TRACK_ID.test(b.id) ? h("button", { class: "btn btn-soft btn-sm track-note-btn", type: "button", text: "গ্রাহকের জন্য বার্তা",
+          onclick: function () { trackNote(b); } }) : null,
         h("button", { class: "btn btn-danger btn-sm", type: "button", text: "মুছুন",
           onclick: function () {
             if (!window.confirm("বুকিং " + (b.bookingNo || b.id) + " স্থায়ীভাবে মুছে ফেলবেন?")) return;
-            db.collection("bookings").doc(b.id).delete()
-              .then(function () { AJ.toast("বুকিং মুছে ফেলা হয়েছে।"); })
+            var batch = db.batch();
+            batch.delete(db.collection("bookings").doc(b.id));
+            if (TRACK_ID.test(b.id)) batch.delete(db.collection("tracking").doc(b.id));
+            batch.commit()
+              .then(function () { AJ.toast("বুকিং মুছে ফেলা হয়েছে।"); if (AJ.log) AJ.log("booking-delete", "", b.id); })
               .catch(function (err) { AJ.toast(AJ.errText(err), true); });
           } })));
+  }
+
+  // গ্রাহক track.html-এ যে ছোট বার্তাটি দেখেন (ঐচ্ছিক, সর্বোচ্চ ২০০ অক্ষর)। ব্যক্তিগত তথ্য লিখবেন না।
+  function trackNote(b) {
+    var st = BOOKING_STATUS[b.status] ? b.status : "new";
+    var ref = db.collection("tracking").doc(b.id);
+    ref.get().then(function (snap) {
+      var cur = snap.exists && typeof snap.data().note === "string" ? snap.data().note : "";
+      var text = window.prompt("বুকিং " + b.id + ": গ্রাহক ট্র্যাকিং পাতায় এই বার্তাটি দেখবেন (সর্বোচ্চ ২০০ অক্ষর)।\nযে কেউ বুকিং নম্বর জানলে এটি পড়তে পারে, তাই নাম, রোগ বা ঠিকানা লিখবেন না।\nখালি রাখলে বার্তা মুছে যাবে।", cur);
+      if (text === null) return null;
+      text = String(text).trim().slice(0, 200);
+      return ref.set({ status: st, updatedAt: AJ.now(), note: text }).then(function () {
+        AJ.toast(text ? "বার্তা সংরক্ষণ হয়েছে।" : "বার্তা মুছে ফেলা হয়েছে।");
+        if (AJ.log) AJ.log("booking-note", "", b.id);
+      });
+    }).catch(function (err) { AJ.toast(AJ.errText(err), true); });
+  }
+  // পুরোনো বুকিংয়ের ট্র্যাকিং তৈরি ও মিলিয়ে নেওয়া: যে বুকিংয়ের ট্র্যাকিং নেই বা অবস্থা মিলছে না, সেটি ঠিক করে। বার্তা অক্ষত থাকে।
+  function trackBackfill(btn, msg) {
+    btn.disabled = true; msg.className = "msg"; msg.textContent = "মিলিয়ে দেখা হচ্ছে…";
+    Promise.all([db.collection("bookings").get(), db.collection("tracking").get()]).then(function (r) {
+      var have = {};
+      r[1].docs.forEach(function (d) { have[d.id] = d.data(); });
+      var todo = [];
+      r[0].docs.forEach(function (d) {
+        if (!TRACK_ID.test(d.id)) return;
+        var st = BOOKING_STATUS[d.data().status] ? d.data().status : "new";
+        if (!have[d.id] || have[d.id].status !== st) todo.push({ id: d.id, status: st });
+      });
+      function step() {
+        var part = todo.splice(0, 400);
+        if (!part.length) return Promise.resolve();
+        var batch = db.batch();
+        part.forEach(function (t) { batch.set(db.collection("tracking").doc(t.id), { status: t.status, updatedAt: AJ.now() }, { merge: true }); });
+        return batch.commit().then(step);
+      }
+      var n = todo.length;
+      return step().then(function () {
+        msg.className = "msg ok";
+        msg.textContent = n ? AJ.bn(n) + " টি বুকিংয়ের ট্র্যাকিং তৈরি বা ঠিক করা হয়েছে।" : "সব বুকিংয়ের ট্র্যাকিং আগে থেকেই ঠিক আছে।";
+        if (AJ.log) AJ.log("track-backfill", "", String(n));
+      });
+    }).catch(function (err) { msg.className = "msg err"; msg.textContent = AJ.errText(err); })
+      .then(function () { btn.disabled = false; });
   }
 
   // ================= রোগী =================
@@ -457,10 +516,13 @@
       });
       body.appendChild(wipeBtn);
       body.appendChild(wipeMsg);
+      var chart = AJ.vitalsMount ? AJ.vitalsMount() : null; // রক্তচাপ ও সুগারের গ্রাফ
+      if (chart) body.appendChild(chart.el);
       body.appendChild(visitList);
       unsub = db.collection("patients").doc(patient.id).collection("visits")
         .orderBy("visitAt", "desc").limit(200).onSnapshot(function (snap) {
           AJ.clear(visitList);
+          if (chart) chart.update(snap.docs.map(function (d) { return d.data(); }));
           if (snap.empty) { visitList.appendChild(h("div", { class: "empty", text: "এখনো কোনো ভিজিট লেখা হয়নি।" })); return; }
           snap.docs.forEach(function (d) {
             var v = d.data();

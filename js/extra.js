@@ -10,6 +10,8 @@
     "bill-item": "বিলে খরচ যোগ", "bill-item-delete": "বিলের খরচ মোছা", "payment": "টাকা জমা", "payment-delete": "টাকা জমা মোছা",
     "account-approve": "নার্সের আবেদন অনুমোদন", "account-reject": "নার্সের আবেদন বাতিল",
     "med-add": "ওষুধ যোগ", "test-add": "পরীক্ষার রিপোর্ট যোগ", "delete": "রেকর্ড মোছা", "phone-migrate": "পুরোনো নম্বর সরানো",
+    "booking-status": "বুকিংয়ের অবস্থা বদল", "booking-delete": "বুকিং মোছা", "booking-note": "ট্র্যাকিং বার্তা বদল", "track-backfill": "পুরোনো বুকিংয়ের ট্র্যাকিং তৈরি",
+    "tip-save": "স্বাস্থ্য টিপস সংরক্ষণ", "tip-delete": "স্বাস্থ্য টিপস মোছা", "backup": "সব তথ্যের ব্যাকআপ ডাউনলোড",
     "duty-start": "ডিউটি শুরু", "duty-end": "ডিউটি শেষ", "feedback": "মতামত দেওয়া", "export": "ডেটা ডাউনলোড"
   };
   AJ.setMsg = function (el, text, ok) { el.className = "msg " + (ok ? "ok" : "err"); el.textContent = text; };
@@ -131,8 +133,8 @@
   AJ.csv = function (header, rows) {
     return "\uFEFF" + [header].concat(rows).map(function (r) { return r.map(AJ.csvCell).join(","); }).join("\r\n") + "\r\n";
   };
-  AJ.download = function (name, text) {
-    var blob = new Blob([text], { type: "text/csv;charset=utf-8" });
+  AJ.download = function (name, text, type) {
+    var blob = new Blob([text], { type: type || "text/csv;charset=utf-8" });
     var url = URL.createObjectURL(blob);
     var a = h("a", { href: url, download: name });
     document.body.appendChild(a); a.click();
