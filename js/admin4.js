@@ -111,8 +111,8 @@
     snap.docs.forEach(function (d) { o[d.id] = plain(d.data()); });
     return o;
   }
-  var TOP = ["users", "bookings", "tracking", "team", "tips", "roster", "attendance", "feedback", "logs", "meta"];
-  var SITE_DOCS = ["notice", "settings"]; // site সংগ্রহের ডকুমেন্ট নাম ধরে পড়তে হয় (নিয়মে তালিকা পড়ার অনুমতি নেই)
+  var TOP = ["users", "bookings", "tracking", "team", "tips", "chatqa", "roster", "attendance", "feedback", "logs", "meta"];
+  var SITE_DOCS = ["notice", "settings", "home"]; // site সংগ্রহের ডকুমেন্ট নাম ধরে পড়তে হয় (নিয়মে তালিকা পড়ার অনুমতি নেই)
   var SUB = ["private", "visits", "meds", "doses", "tests", "billing"];
   // সব সংগ্রহ পড়ে একটি অবজেক্ট বানায়। কোনো অংশ পড়া না গেলে failed তালিকায় নাম থাকে, বাকিটা তবু আসে।
   function collectBackup(onStep) {
