@@ -36,6 +36,8 @@
   <button class="tab" type="button" data-tab="users">ব্যবহারকারী <span class="count" id="pendingCount"></span></button>
   <button class="tab" type="button" data-tab="tips">স্বাস্থ্য টিপস</button>
   <button class="tab" type="button" data-tab="notice">নোটিশ ও সেটিংস</button>
+  <button class="tab" type="button" data-tab="home">হোম পেজ</button>
+  <button class="tab" type="button" data-tab="chat">প্রশ্নোত্তর সহকারী</button>
   <button class="tab" type="button" data-tab="logs">কার্যক্রমের খাতা</button>
 </nav>
 <main class="container">
@@ -200,6 +202,58 @@
       <p class="msg" id="setMsg"></p>
     </form>
   </section>
+  <section id="tab-home" class="hidden">
+    <div class="sec-title"><h2>হোম পেজ</h2></div>
+    <div class="info-box">মূল পেজের "হোম" ভাগের লেখাগুলো এখান থেকে বদলানো যায়। যে অংশ বন্ধ বা যার লেখা খালি, সেটি মূল পেজে দেখায় না। ("আপনার কী দরকার?" অংশটি সবসময় দেখায়, এর লেখা প্যাকেজ থেকেই আসে।)</div>
+    <form class="f card" id="homeForm">
+      <h3>আজকের খবর (উপরের চলমান লাইন)</h3>
+      <label class="check"><input type="checkbox" id="hmTickerOn"> আজকের খবর দেখানো চালু</label>
+      <label>খবরের লেখা (সর্বোচ্চ ২০০ অক্ষর)<input type="text" id="hmTicker" maxlength="200"></label>
+
+      <hr class="sep">
+      <h3>মৌসুমি পরামর্শ</h3>
+      <div class="info-box">এখানে শুধু সাধারণ সচেতনতার কথা লিখুন। কার্ডের নিচে সবসময় লেখা থাকবে: "এই তথ্য সাধারণ সচেতনতার জন্য, ডাক্তারের পরামর্শের বিকল্প নয়।"</div>
+      <label class="check"><input type="checkbox" id="hmSeasonOn"> মৌসুমি পরামর্শ দেখানো চালু</label>
+      <label>শিরোনাম (সর্বোচ্চ ১২০ অক্ষর)<input type="text" id="hmSeasonTitle" maxlength="120"></label>
+      <label>পরামর্শের লেখা (সর্বোচ্চ ১০০০ অক্ষর)<textarea id="hmSeasonText" maxlength="1000"></textarea></label>
+
+      <hr class="sep">
+      <h3>মালিকের কথা</h3>
+      <label class="check"><input type="checkbox" id="hmOwnerOn"> মালিকের কথা দেখানো চালু</label>
+      <div class="two">
+        <label>নাম<input type="text" id="hmOwnerName" maxlength="80"></label>
+        <label>পদবি<input type="text" id="hmOwnerRole" maxlength="80"></label>
+      </div>
+      <label>আপনার কথা (সর্বোচ্চ ৮০০ অক্ষর)<textarea id="hmOwnerText" maxlength="800"></textarea></label>
+      <label>ছবি (ইচ্ছা হলে; নিজে থেকেই ছোট করে নেওয়া হয়)<input type="file" id="hmPhotoFile" accept="image/*"></label>
+      <div id="hmPhotoPrev"></div>
+      <button class="btn btn-sm hidden" type="button" id="hmPhotoClear">ছবি সরিয়ে দিন</button>
+      <p class="msg" id="hmPhotoMsg"></p>
+
+      <hr class="sep">
+      <h3>ফেসবুক পেজ</h3>
+      <label class="check"><input type="checkbox" id="hmFbOn"> হোম ভাগে ফেসবুক পেজের বাক্স দেখানো চালু</label>
+      <div class="info-box">কিছু ফোন বা ব্রাউজারে ফেসবুকের পোস্ট বাক্সের ভেতরে নাও দেখাতে পারে; তখনও "ফেসবুক পেজ দেখুন" বোতামটি থাকে।</div>
+
+      <button class="btn btn-main btn-block" type="submit" id="homeBtn">হোম পেজ সংরক্ষণ করুন</button>
+      <p class="msg" id="homeMsg"></p>
+    </form>
+  </section>
+
+  <section id="tab-chat" class="hidden">
+    <div class="sec-title">
+      <h2>প্রশ্নোত্তর সহকারী</h2>
+      <button class="btn btn-main btn-sm" type="button" id="qaNewBtn">+ নতুন প্রশ্নোত্তর</button>
+    </div>
+    <div class="info-box">মূল পেজের "প্রশ্ন করুন" বোতাম চাপলে দর্শক প্রশ্ন লিখতে পারে; সহকারী নিচের তালিকা থেকে মিলিয়ে আপনার লেখা উত্তরটি দেখায়। এটি কোনো AI নয়, বিনামূল্যের সহজ মিল। মিল না পেলে অফিসে কল করতে বলে। দর্শকের লেখা কোথাও জমা হয় না।</div>
+    <div class="card f">
+      <label class="check"><input type="checkbox" id="chatOn"> মূল পেজে সহকারী চালু</label>
+      <p class="msg" id="chatMsg"></p>
+      <button class="btn btn-sm" type="button" id="qaSeedBtn">সাইটের প্রশ্নোত্তর থেকে শুরু করুন</button>
+      <p class="msg" id="qaSeedMsg"></p>
+    </div>
+    <div class="list" id="qaList"><div class="empty">এই ট্যাব খুললে তালিকা লোড হবে।</div></div>
+  </section>
 </main>
 </div>
 <noscript><div class="setup"><div class="warn-box">এই পেজটি চালাতে ব্রাউজারে জাভাস্ক্রিপ্ট চালু থাকতে হবে।</div></div></noscript>
@@ -214,6 +268,7 @@
 <script src="js/admin.js?v=9"></script>
 <script src="js/admin2.js?v=1"></script>
 <script src="js/admin3.js?v=1"></script>
-<script src="js/admin4.js?v=1"></script>
+<script src="js/admin4.js?v=2"></script>
+<script src="js/admin5.js?v=1"></script>
 </body>
 </html>

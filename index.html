@@ -531,12 +531,91 @@
     .vnav .vi { font-size:1.12rem; }
   }
 </style>
+<style id="homeStyle">
+  /* হোম ভাগের বাড়তি অংশ: আজকের খবর বার, "আপনার কী দরকার?" বাছাই, মালিকের কথা, মৌসুমি পরামর্শ, ফেসবুক পেজ।
+     লেখাগুলো অ্যাডমিন প্যানেলের "হোম পেজ" ট্যাব থেকে আসে (site/home); না পাওয়া গেলে অংশগুলো লুকানো থাকে। */
+  .hm-ticker[hidden], .hm-sec[hidden], .hm-card[hidden], .hm-sec [hidden] { display:none !important; }
+  .hm-ticker { background:var(--ink); color:#fff; }
+  .hm-ticker-in { display:flex; align-items:center; gap:10px; max-width:1180px; margin:0 auto; padding:8px 20px; }
+  .hm-ticker-tag { flex:0 0 auto; background:var(--yellow); color:var(--ink); font-weight:800; font-size:.8rem; line-height:1.5; padding:2px 10px; border-radius:999px; }
+  .hm-ticker-win { flex:1 1 auto; min-width:0; overflow:hidden; white-space:nowrap; }
+  .hm-ticker-txt { display:inline-block; padding-left:100%; font-weight:600; font-size:.95rem; animation:hmTick var(--t, 18s) linear infinite; }
+  .hm-ticker:hover .hm-ticker-txt { animation-play-state:paused; }
+  @keyframes hmTick { from { transform:translateX(0); } to { transform:translateX(-100%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .hm-ticker-win { white-space:normal; }
+    .hm-ticker-txt { animation:none; padding-left:0; }
+  }
+  section.hm-sec { padding:34px 0; }
+  .hm-end { height:36px; }
+  .hm-head { text-align:center; max-width:640px; margin:0 auto 22px; }
+  .hm-head h2 { font-size:clamp(1.7rem, 3.2vw, 2.3rem); margin:0 0 8px; font-weight:800; }
+  .hm-head p { margin:0; color:var(--muted); }
+  /* "আপনার কী দরকার?" */
+  .hm-need-box { max-width:900px; margin:0 auto; padding:22px; border-radius:26px; background:#fff; box-shadow:0 12px 30px rgba(31,29,58,0.08); }
+  .hm-step { margin:0 0 14px; font-weight:700; font-size:1.05rem; }
+  .hm-step b { display:inline-grid; place-items:center; width:28px; height:28px; border-radius:50%; background:var(--pink); color:#fff; margin-right:8px; font-size:.9rem; font-family:"Baloo Da 2", sans-serif; }
+  .hm-opts { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:12px; }
+  .hm-opt { display:flex; align-items:center; gap:12px; width:100%; min-height:72px; padding:12px 14px; border-radius:18px; cursor:pointer; text-align:left;
+    background:#faf9ff; border:2px solid var(--line); color:var(--ink); font:inherit; font-weight:700; font-size:1rem; line-height:1.35;
+    transition:transform .15s ease, border-color .15s ease; -webkit-tap-highlight-color:transparent; }
+  .hm-opt:hover, .hm-opt:focus-visible { border-color:var(--c, var(--pink)); transform:translateY(-2px); }
+  .hm-opt .hm-ic { flex:0 0 auto; width:46px; height:46px; border-radius:14px; display:grid; place-items:center; font-size:1.5rem; background:var(--c, #ffe4ec); }
+  .hm-opt small { display:block; font-weight:500; font-size:.82rem; color:var(--muted); }
+  .hm-link { display:inline-block; margin:14px 0 0; padding:6px 2px; background:none; border:none; cursor:pointer; font:inherit; font-weight:700; color:var(--purple); text-decoration:underline; }
+  .hm-res { border-radius:20px; border:2px solid var(--c, var(--pink)); padding:18px; background:#fff; overflow-wrap:anywhere; }
+  .hm-res-top { display:flex; align-items:center; gap:12px; margin-bottom:8px; }
+  .hm-res-top .hm-ic { flex:0 0 auto; width:52px; height:52px; border-radius:16px; display:grid; place-items:center; font-size:1.6rem; background:var(--c, #ffe4ec); }
+  .hm-res-top small { display:block; color:var(--muted); font-weight:600; font-size:.85rem; }
+  .hm-res h3 { margin:0; font-size:1.35rem; font-weight:800; }
+  .hm-res .hm-for { margin:0 0 10px; color:var(--muted); font-size:.95rem; }
+  .hm-res ul { list-style:none; padding:0; margin:0 0 12px; }
+  .hm-res li { position:relative; padding:4px 0 4px 26px; font-size:.97rem; }
+  .hm-res li::before { content:"✓"; position:absolute; left:2px; top:4px; font-weight:800; color:var(--green); }
+  .hm-res .hm-line { display:flex; justify-content:space-between; align-items:center; gap:10px; background:#faf9ff; border-radius:14px; padding:10px 14px; margin-bottom:10px; }
+  .hm-res .hm-line span { font-size:.88rem; color:var(--muted); }
+  .hm-res .hm-line strong { font-family:"Baloo Da 2", sans-serif; }
+  .hm-rx { margin:0 0 10px; padding:10px 14px; border-radius:14px; background:#fff7ec; border-left:5px solid var(--orange); font-size:.92rem; }
+  .hm-rx a { font-weight:700; }
+  .hm-price { margin:0 0 14px; color:var(--muted); font-size:.9rem; }
+  .hm-actions { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .hm-actions .btn { padding:12px 22px; }
+  /* মালিকের কথা, মৌসুমি পরামর্শ, ফেসবুক পেজ */
+  .hm-cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:20px; align-items:start; max-width:1180px; margin:0 auto; }
+  .hm-card { width:100%; max-width:560px; justify-self:center; padding:24px 22px; border-radius:24px; background:#fff; box-shadow:0 12px 30px rgba(31,29,58,0.08); overflow-wrap:anywhere; min-width:0; }
+  .hm-card h3 { margin:0 0 10px; font-size:1.3rem; font-weight:800; }
+  .hm-card .hm-text { margin:0; color:var(--ink); white-space:pre-line; font-size:1rem; }
+  .hm-owner { border-top:6px solid var(--pink); }
+  .hm-owner .hm-text { font-size:1.05rem; }
+  .hm-owner-who { display:flex; align-items:center; gap:14px; margin-top:16px; }
+  .hm-owner-who img { flex:0 0 auto; width:68px; height:68px; border-radius:50%; object-fit:cover; border:3px solid var(--line); }
+  .hm-owner-who strong { display:block; font-family:"Baloo Da 2", sans-serif; font-size:1.1rem; line-height:1.3; }
+  .hm-owner-who span { display:block; color:var(--muted); font-size:.9rem; }
+  .hm-season { border-top:6px solid var(--teal); background:linear-gradient(180deg, #f1fffb, #fff 60%); }
+  .hm-fixed-note { margin:14px 0 0; color:var(--muted); font-size:.85rem; }
+  .hm-fb { border-top:6px solid var(--blue); }
+  /* ফ্রেমের উচ্চতা বাঁধা ও মাঝারি: ফেসবুক না এলে পেছনের লেখাটি দেখা যায়, বড় ফাঁকা জায়গা হয় না */
+  .hm-fb-frame { position:relative; height:320px; margin:0 0 14px; border-radius:16px; background:#f3f6fc; overflow:hidden; }
+  .hm-fb-ph { position:absolute; inset:0; margin:0; padding:14px; display:grid; place-items:center; text-align:center; color:var(--muted); font-size:.92rem; }
+  .hm-fb-frame iframe { position:relative; display:block; width:100%; max-width:500px; height:320px; margin:0 auto; border:0; background:transparent; }
+  .hm-fb-btn { justify-content:center; width:100%; }
+  @media (max-width: 960px) {
+    section.hm-sec { padding:22px 0; }
+    .hm-need-box { padding:16px; border-radius:22px; }
+    .hm-ticker-in { padding:7px 14px; }
+  }
+  @media (max-width: 420px) {
+    .hm-opts { grid-template-columns:1fr 1fr; gap:10px; }
+    .hm-opt { flex-direction:column; align-items:flex-start; gap:8px; min-height:0; padding:12px; font-size:.95rem; }
+    .hm-actions .btn { flex:1 1 100%; justify-content:center; }
+  }
+</style>
 </head>
 <body>
 <script id="viewBoot">
 /* পাতা আঁকার আগেই ঠিক ভাগটি বেছে নেয়, যাতে পুরো লম্বা পাতা এক ঝলকও না দেখায়। পুরো রাউটার নিচে (viewScript)। */
 (function () {
-  var MAP = { home: "home", top: "home", seba: "seba", packages: "seba", services: "seba", gallery: "seba",
+  var MAP = { home: "home", top: "home", need: "home", seba: "seba", packages: "seba", services: "seba", gallery: "seba",
     booking: "booking", trackbox: "booking", team: "team", why: "team",
     login: "login", logins: "login", signin: "login", account: "login",
     more: "more", faq: "more", tips: "more", notice: "more", contact: "more" };
@@ -702,6 +781,14 @@
   </div>
 </header>
 
+<!-- আজকের খবর বার: লেখা অ্যাডমিন প্যানেলের "হোম পেজ" ট্যাব থেকে আসে; বন্ধ, খালি বা পড়া না গেলে লুকানো থাকে -->
+<div class="hm-ticker" id="hmTicker" data-view="home" hidden>
+  <div class="hm-ticker-in">
+    <span class="hm-ticker-tag">আজকের খবর</span>
+    <div class="hm-ticker-win"><span class="hm-ticker-txt" id="hmTickerText"></span></div>
+  </div>
+</div>
+
 <section class="hero" data-view="home">
   <div class="hero-bg"></div>
   <div class="blob b-a"></div>
@@ -730,6 +817,285 @@
     </div>
   </div>
 </section>
+
+<!-- আপনার কী দরকার?: দুই ধাপে প্রয়োজন বেছে নিলে সাইটের চারটি প্যাকেজের মানানসইটি দেখায় (লেখা প্যাকেজ কার্ড থেকেই নেওয়া হয়) -->
+<section class="hm-sec" id="need" data-view="home">
+  <div class="container">
+    <div class="hm-head">
+      <span class="eyebrow">সহজ বাছাই</span>
+      <h2>আপনার কী দরকার?</h2>
+      <p>দুটি ছোট প্রশ্নের উত্তর দিন, মানানসই প্যাকেজটি দেখিয়ে দিচ্ছি।</p>
+    </div>
+    <div class="hm-need-box">
+      <div id="needStep1">
+        <p class="hm-step"><b>১</b>রোগীর কোন সেবাটি দরকার?</p>
+        <div class="hm-opts">
+          <button type="button" class="hm-opt" data-need="রেস্ট পেশেন্ট কেয়ার" style="--c:#dbeafe"><span class="hm-ic" aria-hidden="true">🛏️</span><span>বয়স্ক বা শয্যাশায়ী রোগী</span></button>
+          <button type="button" class="hm-opt" data-need="ডেইলি মেডিসিন" style="--c:#dcfce7"><span class="hm-ic" aria-hidden="true">💊</span><span>নিয়মিত ওষুধ খাওয়ানো</span></button>
+          <button type="button" class="hm-opt" data-need="ইনজেকশন সেবা" style="--c:#ffe4ec"><span class="hm-ic" aria-hidden="true">💉</span><span>ইনজেকশন</span></button>
+          <button type="button" class="hm-opt" data-need="পার্সোনাল হাইজিন" style="--c:#ede9fe"><span class="hm-ic" aria-hidden="true">🧼</span><span>পরিচ্ছন্নতা ও ব্যক্তিগত যত্ন</span></button>
+        </div>
+      </div>
+      <div id="needStep2" hidden>
+        <p class="hm-step"><b>২</b>কত সময়ের জন্য সেবা লাগবে?</p>
+        <div class="hm-opts">
+          <button type="button" class="hm-opt" data-ndur="৬ ঘণ্টা" style="--c:#fff3d6"><span class="hm-ic" aria-hidden="true">🌤️</span><span>৬ ঘণ্টা<small>দিনের সেবা</small></span></button>
+          <button type="button" class="hm-opt" data-ndur="১২ ঘণ্টা" style="--c:#fff3d6"><span class="hm-ic" aria-hidden="true">🌗</span><span>১২ ঘণ্টা<small>দিন বা রাত</small></span></button>
+          <button type="button" class="hm-opt" data-ndur="২৪ ঘণ্টা" style="--c:#fff3d6"><span class="hm-ic" aria-hidden="true">🕛</span><span>২৪ ঘণ্টা<small>সার্বক্ষণিক</small></span></button>
+          <button type="button" class="hm-opt" data-ndur="মাসিক" style="--c:#fff3d6"><span class="hm-ic" aria-hidden="true">🗓️</span><span>মাসিক<small>দীর্ঘমেয়াদি</small></span></button>
+        </div>
+        <button type="button" class="hm-link" id="needSkip">এখনো ঠিক করিনি, পরে জানাব</button>
+        <button type="button" class="hm-link" id="needBack1" style="margin-left:14px">← আগের ধাপ</button>
+      </div>
+      <div id="needResult" hidden>
+        <div class="hm-res" id="needCard">
+          <div class="hm-res-top"><span class="hm-ic" id="needIcon" aria-hidden="true"></span><div><small>আপনার জন্য মানানসই প্যাকেজ</small><h3 id="needName"></h3></div></div>
+          <p class="hm-for" id="needFor"></p>
+          <ul id="needList"></ul>
+          <div class="hm-line" id="needDurLine"><span>নির্বাচিত সময়</span><strong id="needDur"></strong></div>
+          <div class="hm-line" id="needPriceLine" hidden><span>মূল্য</span><strong id="needPrice"></strong></div>
+          <p class="hm-rx" id="needRx" hidden>আমাদের নীতিমালা অনুযায়ী, বিএমডিসি (বাংলাদেশ মেডিকেল ও ডেন্টাল কাউন্সিল) নিবন্ধিত রেজিস্টার্ড চিকিৎসকের বৈধ ও লিখিত প্রেসক্রিপশন ব্যতীত কোনো প্রকার ইনজেকশন (injection) পুশ করা বা ঔষধ (Medicine) প্রদান করা সম্পূর্ণ নিষিদ্ধ। <a href="#notice">পুরো বিজ্ঞপ্তি পড়ুন</a></p>
+          <p class="hm-price">মূল্য রোগীর প্রয়োজন ও সময়কাল অনুযায়ী ঠিক হয়। সরাসরি যোগাযোগ করে জেনে নিন।</p>
+          <div class="hm-actions">
+            <button type="button" class="btn btn-main" id="needBook">এই প্যাকেজ বুক করুন</button>
+            <a class="btn btn-soft" id="needCall" href="tel:01772846012">📞 কল করুন</a>
+          </div>
+        </div>
+        <button type="button" class="hm-link" id="needAgain">↺ আবার বেছে নিন</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- মালিকের কথা, মৌসুমি পরামর্শ, ফেসবুক পেজ: অ্যাডমিন প্যানেলের "হোম পেজ" ট্যাব থেকে চালু করলে ও লেখা দিলে তবেই দেখায় -->
+<section class="hm-sec" id="homeCards" data-view="home" hidden>
+  <div class="container">
+    <div class="hm-cards">
+      <article class="hm-card hm-owner" id="hmOwner" hidden>
+        <span class="eyebrow">মালিকের কথা</span>
+        <p class="hm-text" id="hmOwnerText"></p>
+        <div class="hm-owner-who">
+          <img id="hmOwnerPhoto" alt="" width="68" height="68" hidden>
+          <div><strong id="hmOwnerName"></strong><span id="hmOwnerRole"></span></div>
+        </div>
+      </article>
+      <article class="hm-card hm-season" id="hmSeason" hidden>
+        <span class="eyebrow">মৌসুমি পরামর্শ</span>
+        <h3 id="hmSeasonTitle"></h3>
+        <p class="hm-text" id="hmSeasonText"></p>
+        <p class="hm-fixed-note">এই তথ্য সাধারণ সচেতনতার জন্য, ডাক্তারের পরামর্শের বিকল্প নয়।</p>
+      </article>
+      <article class="hm-card hm-fb" id="hmFb" hidden>
+        <span class="eyebrow">ফেসবুক</span>
+        <h3>আমাদের ফেসবুক পেজ</h3>
+        <div class="hm-fb-frame" id="hmFbFrame"><p class="hm-fb-ph">ফেসবুকের পোস্ট এখানে না দেখালে নিচের বোতাম চেপে পেজটি খুলুন।</p></div>
+        <a class="btn btn-main hm-fb-btn" id="hmFbBtn" href="https://www.facebook.com/amrjotno" target="_blank" rel="noopener">ফেসবুক পেজ দেখুন</a>
+      </article>
+    </div>
+  </div>
+</section>
+<div class="hm-end" data-view="home"></div>
+
+<script id="homeScript">
+/* হোম ভাগের বাড়তি অংশ।
+   - "আপনার কী দরকার?": বাছাইয়ের নিয়ম এখানেই বাঁধা; প্যাকেজের লেখা পাতার প্যাকেজ কার্ড থেকে পড়া হয় (নতুন কোনো তথ্য বা মূল্য নেই)।
+   - আজকের খবর, মৌসুমি পরামর্শ, মালিকের কথা, ফেসবুক পেজ: site/home ডকুমেন্ট থেকে (অ্যাডমিন প্যানেলের "হোম পেজ" ট্যাব)।
+     নোটিশের মতোই পাতার শুরুতে একটি ছোট সরাসরি অনুরোধে পড়া হয়; না পাওয়া গেলে SDK দিয়ে একবার; তাও না হলে অংশগুলো লুকানোই থাকে।
+   - Firestore-এর লেখা সবসময় textContent দিয়ে বসে; ছবি শুধু data:image/jpeg|png;base64 এবং মাপের সীমার মধ্যে হলে। */
+(function () {
+  "use strict";
+  var FB_PAGE = "https://www.facebook.com/amrjotno";
+  var PHOTO_MAX = 90000, WAIT_MS = 8000;
+  function $(id) { return document.getElementById(id); }
+  function txt(v, max) { return typeof v === "string" ? v.trim().slice(0, max) : ""; }
+  function safePhoto(v) {
+    return typeof v === "string" && v.length <= PHOTO_MAX && /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v) ? v : "";
+  }
+
+  // ================= আপনার কী দরকার? =================
+  var NEED_RX = { "ডেইলি মেডিসিন": true, "ইনজেকশন সেবা": true }; // এই দুটিতে প্রেসক্রিপশনের নিয়ম দেখানো হয়
+  var need = { pkg: "", dur: "" };
+  function pkgCard(name) {
+    var btns = document.querySelectorAll(".care [data-pkg]");
+    for (var i = 0; i < btns.length; i++) if (btns[i].getAttribute("data-pkg") === name) return btns[i].closest(".care");
+    return null;
+  }
+  function needShow(step) {
+    $("needStep1").hidden = step !== 1; $("needStep2").hidden = step !== 2; $("needResult").hidden = step !== 3;
+  }
+  function needResult() {
+    var card = pkgCard(need.pkg);
+    if (!card) { needShow(1); return false; }
+    var q = function (s) { var e = card.querySelector(s); return e ? e.textContent.replace(/\s+/g, " ").trim() : ""; };
+    $("needIcon").textContent = q(".ico");
+    $("needName").textContent = need.pkg;
+    $("needFor").textContent = q(".for");
+    var ul = $("needList");
+    while (ul.firstChild) ul.removeChild(ul.firstChild);
+    card.querySelectorAll("ul li").forEach(function (li) { ul.appendChild(document.createElement("li")).textContent = li.textContent.replace(/\s+/g, " ").trim(); });
+    $("needDurLine").hidden = !need.dur; $("needDur").textContent = need.dur;
+    var price = q(".price-line strong"); // অ্যাডমিন সেটিংসে মূল্য লিখে থাকলে তবেই থাকে
+    $("needPriceLine").hidden = !price; $("needPrice").textContent = price;
+    $("needRx").hidden = !NEED_RX[need.pkg];
+    $("needCard").style.setProperty("--c", card.style.getPropertyValue("--c") || "#ff5c8a");
+    needShow(3);
+    return true;
+  }
+  function pick(sel, value) {
+    if (!sel || !value) return;
+    for (var i = 0; i < sel.options.length; i++) sel.options[i].selected = sel.options[i].textContent === value;
+  }
+  function needBook() {
+    pick($("pkgSelect"), need.pkg);
+    if (need.dur) {
+      pick($("durSelect"), need.dur);
+      // সেবা ভাগের সময়কাল বোতাম ও কার্ডের লেখাও একই রাখা হয়
+      document.querySelectorAll(".dur").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-dur") === need.dur); });
+      document.querySelectorAll(".dur-label").forEach(function (e) { e.textContent = need.dur; });
+    }
+    document.querySelectorAll(".care").forEach(function (c) { c.classList.remove("picked"); });
+    var card = pkgCard(need.pkg); if (card) card.classList.add("picked");
+    if (window.AJ_VIEW) window.AJ_VIEW.go("booking"); else window.location.hash = "#booking";
+  }
+  document.querySelectorAll("[data-need]").forEach(function (b) {
+    b.addEventListener("click", function () { need.pkg = b.getAttribute("data-need"); need.dur = ""; needShow(2); });
+  });
+  document.querySelectorAll("[data-ndur]").forEach(function (b) {
+    b.addEventListener("click", function () { need.dur = b.getAttribute("data-ndur"); needResult(); });
+  });
+  $("needSkip").addEventListener("click", function () { need.dur = ""; needResult(); });
+  $("needBack1").addEventListener("click", function () { needShow(1); });
+  $("needAgain").addEventListener("click", function () { need.pkg = ""; need.dur = ""; needShow(1); });
+  $("needBook").addEventListener("click", needBook);
+
+  // ================= site/home থেকে আসা অংশ =================
+  var state = "waiting"; // waiting -> shown | none
+  var data = null, waiters = [], restFailed = false, sdkLoaded = false, sdkTried = false, deadline = null, fbMade = false;
+  function fbFrame() {
+    if (fbMade) return; fbMade = true;
+    var box = $("hmFbFrame");
+    var w = Math.max(180, Math.min(500, Math.floor(box.clientWidth || 320)));
+    var f = document.createElement("iframe");
+    f.setAttribute("title", "আমাদের ফেসবুক পেজ");
+    f.setAttribute("loading", "lazy");
+    f.setAttribute("scrolling", "no");
+    f.setAttribute("frameborder", "0");
+    f.setAttribute("allow", "encrypted-media; picture-in-picture; web-share; clipboard-write");
+    f.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+    f.setAttribute("width", String(w)); f.setAttribute("height", "320");
+    // ফ্রেমটি সত্যিই লোড হলো কি না বাইরে থেকে জানা যায় না; তাই উচ্চতা বাঁধা, আর নিচের বোতামটি সবসময় থাকে
+    f.src = "https://www.facebook.com/plugins/page.php?href=" + encodeURIComponent(FB_PAGE) +
+      "&tabs=timeline&width=" + w + "&height=320&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false";
+    box.appendChild(f);
+  }
+  // d = site/home-এর মান; ভুল বা খালি হলে সব অংশ লুকানো। ফেরত: যে অংশগুলো দেখানো হলো
+  function render(d) {
+    d = d && typeof d === "object" ? d : {};
+    var out = { ticker: false, owner: false, season: false, fb: false };
+    var t = txt(d.ticker, 200).replace(/\s+/g, " ");
+    out.ticker = d.tickerOn === true && !!t;
+    $("hmTickerText").textContent = out.ticker ? t : "";
+    $("hmTickerText").style.setProperty("--t", Math.max(12, Math.round(8 + t.length * 0.22)) + "s");
+    $("hmTicker").hidden = !out.ticker;
+
+    var ot = txt(d.ownerText, 800);
+    out.owner = d.ownerOn === true && !!ot;
+    $("hmOwnerText").textContent = out.owner ? ot : "";
+    $("hmOwnerName").textContent = txt(d.ownerName, 80) || "এস. এম. রেজুয়ান";
+    $("hmOwnerRole").textContent = txt(d.ownerRole, 80) || "স্বত্বাধিকারী";
+    var ph = out.owner ? safePhoto(d.ownerPhoto) : "", img = $("hmOwnerPhoto");
+    if (ph) { img.src = ph; img.hidden = false; } else { img.removeAttribute("src"); img.hidden = true; }
+    $("hmOwner").hidden = !out.owner;
+
+    var st = txt(d.seasonTitle, 120), sx = txt(d.seasonText, 1000);
+    out.season = d.seasonOn === true && !!sx;
+    $("hmSeasonTitle").textContent = out.season ? st : ""; $("hmSeasonTitle").hidden = !st;
+    $("hmSeasonText").textContent = out.season ? sx : "";
+    $("hmSeason").hidden = !out.season;
+
+    out.fb = d.fbOn === true;
+    $("hmFb").hidden = !out.fb;
+    $("homeCards").hidden = !(out.owner || out.season || out.fb);
+    if (out.fb) { try { fbFrame(); } catch (e) { /* বোতামটি তো আছেই */ } }
+    return out;
+  }
+  function finish(d) {
+    if (state !== "waiting") return;
+    clearTimeout(deadline);
+    data = d && typeof d === "object" ? d : null;
+    state = data ? "shown" : "none";
+    try { render(data); } catch (e) { /* ignore */ }
+    var w = waiters; waiters = [];
+    w.forEach(function (cb) { try { cb(data); } catch (e) { /* ignore */ } });
+  }
+  // REST উত্তরের fields থেকে সাধারণ অবজেক্ট (শুধু bool ও লেখা লাগে)
+  function fromRest(json) {
+    var f = json && json.fields;
+    if (!f || typeof f !== "object") return null;
+    var o = {};
+    Object.keys(f).forEach(function (k) {
+      var v = f[k];
+      if (v && typeof v.booleanValue === "boolean") o[k] = v.booleanValue;
+      else if (v && typeof v.stringValue === "string") o[k] = v.stringValue;
+    });
+    return o;
+  }
+  function config() {
+    var c = window.AJ_FIREBASE_CONFIG;
+    if (!c || typeof c.projectId !== "string" || !c.projectId || c.projectId.indexOf("PASTE_HERE") !== -1) return null;
+    return c;
+  }
+  function restGet(cfg, withKey) {
+    var url = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(cfg.projectId) + "/databases/(default)/documents/site/home";
+    if (withKey) url += "?key=" + encodeURIComponent(cfg.apiKey);
+    return fetch(url, { cache: "no-store", credentials: "omit" }).then(function (r) {
+      if (r.status === 404) return { missing: true };
+      if (!r.ok) throw new Error("http " + r.status);
+      return r.json();
+    });
+  }
+  function trySdk() {
+    if (state !== "waiting" || sdkTried || !restFailed || !sdkLoaded) return;
+    sdkTried = true;
+    try {
+      var cfg = config();
+      if (!cfg || typeof firebase === "undefined" || !firebase.firestore) { finish(null); return; }
+      if (!firebase.apps.length) firebase.initializeApp(cfg);
+      firebase.firestore().collection("site").doc("home").get().then(function (d) {
+        finish(d.exists ? d.data() : null);
+      }).catch(function () { finish(null); });
+    } catch (e) { finish(null); }
+  }
+  function start() {
+    var cfg = config();
+    if (!cfg) { finish(null); return; }
+    deadline = setTimeout(function () { finish(null); }, WAIT_MS);
+    if (typeof fetch !== "function") { restFailed = true; return; }
+    var hasKey = typeof cfg.apiKey === "string" && cfg.apiKey && cfg.apiKey.indexOf("PASTE_HERE") === -1;
+    var p;
+    try { p = hasKey ? restGet(cfg, true).catch(function () { return restGet(cfg, false); }) : restGet(cfg, false); }
+    catch (e) { p = Promise.reject(e); }
+    p.then(function (json) {
+      if (state !== "waiting") return;
+      finish(json && json.missing ? null : fromRest(json));
+    }).catch(function () {
+      if (state !== "waiting") return;
+      restFailed = true; trySdk();
+    });
+  }
+  window.AJ_HOME = {
+    state: function () { return state; },
+    data: function () { return data; },
+    // cb(data|null): উত্তর এলে (বা হাল ছাড়লে) একবার ডাকা হয়
+    whenReady: function (cb) { if (state === "waiting") waiters.push(cb); else cb(data); },
+    render: render, fromRest: fromRest, safePhoto: safePhoto,
+    need: { state: function () { return { pkg: need.pkg, dur: need.dur }; }, book: needBook },
+    sdkReady: function () { sdkLoaded = true; trySdk(); },
+    WAIT_MS: WAIT_MS
+  };
+  start();
+})();
+</script>
 
 <!-- Packages -->
 <section id="packages" data-view="seba">
@@ -1371,6 +1737,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script id="noticeSdk">if (window.AJ_NOTICE) window.AJ_NOTICE.sdkReady(); /* REST ব্যর্থ হলে নোটিশ SDK দিয়ে পড়া হয় */</script>
+<script id="homeSdk">if (window.AJ_HOME) window.AJ_HOME.sdkReady(); /* REST ব্যর্থ হলে site/home SDK দিয়ে পড়া হয় */</script>
 <script id="teamScript">
 /* আমাদের টিম: শুধু প্রকাশযোগ্য তথ্য। Firestore-এর লেখা সবসময় textContent দিয়ে বসে, কখনো HTML হিসেবে নয়। */
 (function () {
@@ -1599,6 +1966,267 @@
   });
   window.AJ_VIEW = { go: go, show: show, route: route, viewOf: viewOf, current: function () { return current; }, VIEWS: VIEWS, TITLES: TITLES };
   route();
+})();
+</script>
+<!-- প্রশ্নোত্তর সহকারী: মালিকের লেখা প্রশ্ন ও উত্তর থেকে মিলিয়ে উত্তর দেয় (কোনো AI বা বাইরের সেবা নয়)। দর্শকের লেখা কোথাও জমা হয় না।
+     অ্যাডমিন প্যানেলে চালু না করলে, কোনো চালু প্রশ্নোত্তর না থাকলে বা পড়া না গেলে বোতামটি লুকানোই থাকে। -->
+<style id="chatStyle">
+  .cq-btn[hidden], .cq-panel[hidden] { display:none !important; }
+  .cq-btn { position:fixed; left:18px; bottom:18px; z-index:60; height:54px; padding:0 18px 0 14px; border:none; border-radius:999px; cursor:pointer;
+    display:inline-flex; align-items:center; gap:8px; background:linear-gradient(135deg, var(--purple), var(--blue)); color:#fff;
+    font:inherit; font-weight:700; font-size:.95rem; box-shadow:0 12px 26px rgba(59,130,246,0.4); -webkit-tap-highlight-color:transparent; }
+  .cq-btn span.ci { font-size:1.35rem; line-height:1; }
+  .cq-panel { position:fixed; left:18px; bottom:84px; z-index:70; width:360px; max-width:calc(100vw - 36px); height:min(520px, calc(100vh - 110px));
+    display:flex; flex-direction:column; background:#fff; border-radius:22px; overflow:hidden; box-shadow:0 22px 60px rgba(31,29,58,0.3); border:1px solid var(--line); }
+  .cq-head { flex:0 0 auto; display:flex; align-items:center; gap:10px; padding:12px 14px; background:linear-gradient(135deg, var(--purple), var(--blue)); color:#fff; }
+  .cq-head strong { flex:1 1 auto; font-family:"Baloo Da 2", sans-serif; font-size:1.1rem; line-height:1.2; }
+  .cq-head strong small { display:block; font-family:"Hind Siliguri", sans-serif; font-weight:500; font-size:.76rem; opacity:.92; }
+  .cq-x { flex:0 0 auto; width:36px; height:36px; border-radius:50%; border:none; background:rgba(255,255,255,0.2); color:#fff; font-size:1.2rem; cursor:pointer; }
+  .cq-note { flex:0 0 auto; margin:0; padding:8px 14px; background:#fff7ec; color:#6b4a12; font-size:.8rem; line-height:1.45; border-bottom:1px solid var(--line); }
+  .cq-log { flex:1 1 auto; min-height:0; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:8px; background:#faf9ff; overscroll-behavior:contain; }
+  .cq-msg { max-width:88%; padding:9px 12px; border-radius:16px; font-size:.95rem; line-height:1.5; white-space:pre-line; overflow-wrap:anywhere; }
+  .cq-msg.bot { align-self:flex-start; background:#fff; border:1px solid var(--line); border-bottom-left-radius:4px; }
+  .cq-msg.me { align-self:flex-end; background:var(--purple); color:#fff; border-bottom-right-radius:4px; }
+  .cq-msg .cq-qt { display:block; font-weight:700; font-size:.82rem; color:var(--purple); margin-bottom:3px; }
+  .cq-acts { align-self:flex-start; display:flex; flex-wrap:wrap; gap:6px; max-width:100%; }
+  .cq-acts a { display:inline-block; padding:7px 12px; border-radius:999px; background:#fff; border:1.5px solid var(--purple); color:var(--purple); font-weight:700; font-size:.85rem; text-decoration:none; }
+  .cq-sugs { flex:0 0 auto; display:flex; gap:6px; overflow-x:auto; padding:8px 12px; border-top:1px solid var(--line); background:#fff; scrollbar-width:thin; }
+  .cq-sugs button { flex:0 0 auto; max-width:240px; padding:6px 12px; border-radius:999px; border:1.5px solid var(--line); background:#faf9ff; color:var(--ink);
+    font:inherit; font-size:.82rem; font-weight:600; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cq-form { flex:0 0 auto; display:flex; gap:8px; padding:10px 12px; border-top:1px solid var(--line); background:#fff; }
+  .cq-form input { flex:1 1 auto; min-width:0; padding:10px 12px; border-radius:999px; border:1.5px solid var(--line); font:inherit; font-size:16px; outline:none; }
+  .cq-form input:focus { border-color:var(--purple); }
+  .cq-form button { flex:0 0 auto; padding:0 16px; border-radius:999px; border:none; background:var(--purple); color:#fff; font:inherit; font-weight:700; cursor:pointer; }
+  @media (max-width: 960px) {
+    .cq-btn { left:14px; bottom:calc(72px + env(safe-area-inset-bottom, 0px)); height:50px; padding:0 14px 0 12px; font-size:.88rem; }
+    .cq-panel { left:10px; right:10px; width:auto; max-width:none; bottom:calc(66px + env(safe-area-inset-bottom, 0px)); height:min(520px, calc(100vh - 150px)); height:min(520px, calc(100dvh - 150px)); }
+  }
+  @media print { .cq-btn, .cq-panel { display:none !important; } }
+</style>
+<button type="button" class="cq-btn" id="cqBtn" aria-controls="cqPanel" aria-expanded="false" hidden><span class="ci" aria-hidden="true">💬</span><span>প্রশ্ন করুন</span></button>
+<div class="cq-panel" id="cqPanel" role="dialog" aria-label="প্রশ্নোত্তর সহকারী" hidden>
+  <div class="cq-head">
+    <strong>প্রশ্নোত্তর সহকারী<small>আমার যত্ন নার্সিং হোম সার্ভিস</small></strong>
+    <button type="button" class="cq-x" id="cqClose" aria-label="বন্ধ করুন">✕</button>
+  </div>
+  <p class="cq-note">এটি একটি স্বয়ংক্রিয় সহকারী, নার্স বা ডাক্তার নয়। এটি শুধু অফিসের লিখে রাখা উত্তর দেখায়, কোনো চিকিৎসা পরামর্শ দেয় না।</p>
+  <div class="cq-log" id="cqLog" aria-live="polite"></div>
+  <div class="cq-sugs" id="cqSugs"></div>
+  <form class="cq-form" id="cqForm" autocomplete="off" novalidate>
+    <input type="text" id="cqInput" maxlength="200" placeholder="আপনার প্রশ্ন লিখুন" aria-label="আপনার প্রশ্ন লিখুন" enterkeyhint="send">
+    <button type="submit">পাঠান</button>
+  </form>
+  <span hidden>
+    <a id="cqTel" href="tel:01772846012">কল করুন</a>
+    <a id="cqWa" href="https://wa.me/8801772846012">হোয়াটসঅ্যাপ</a>
+  </span>
+</div>
+<script id="chatScript">
+/* প্রশ্নোত্তর সহকারী: নিয়ম-ভিত্তিক মিল (শব্দ মেলানো), কোনো AI বা বাইরের সেবা নেই।
+   - প্রশ্ন ও উত্তর আসে Firestore-এর chatqa সংগ্রহ থেকে (অ্যাডমিন প্যানেলের "প্রশ্নোত্তর সহকারী" ট্যাব); site/home-এর chatOn চালু থাকলে তবেই।
+   - দর্শকের লেখা শুধু এই পাতার মেমরিতে থাকে; কোথাও পাঠানো বা জমা করা হয় না (কোনো নেটওয়ার্ক অনুরোধ, কুকি বা স্টোরেজ নয়)।
+   - সব লেখা textContent দিয়ে বসে। */
+(function () {
+  "use strict";
+  var btn = document.getElementById("cqBtn"), panel = document.getElementById("cqPanel");
+  if (!btn || !panel) return;
+  var log = document.getElementById("cqLog"), sugs = document.getElementById("cqSugs"), form = document.getElementById("cqForm"), input = document.getElementById("cqInput");
+  var NO_MATCH = "এই প্রশ্নের উত্তর আমার জানা নেই। অফিসে কল করুন: ";
+  var MAX_QA = 80, MAX_LOG = 60;
+  var list = [], index = [], greeted = false;
+
+  // একই অর্থের বাংলা, ইংরেজি ও ইংরেজি হরফে লেখা বাংলা শব্দ এক দলে ধরা হয়
+  var GROUPS = {
+    price: "price prices pricing dam daam dum cost costs charge charges taka tk fee fees rate rates khoroch bill মূল্য দাম খরচ টাকা চার্জ ফি রেট বিল",
+    booking: "booking book buking bukking buk order appointment বুকিং বুক অর্ডার",
+    injection: "injection injections inject injekshon injeksion injeksan insulin saline ইনজেকশন ইঞ্জেকশন ইনসুলিন স্যালাইন",
+    medicine: "medicine medicines medisin osudh oshudh osud oushodh drug tablet ওষুধ ঔষধ মেডিসিন ট্যাবলেট",
+    track: "track tracking status obostha ট্র্যাক ট্র্যাকিং অবস্থা",
+    phone: "phone number numbar call contact mobile jogajog ফোন নম্বর নাম্বার কল যোগাযোগ মোবাইল",
+    whatsapp: "whatsapp whatsap wa হোয়াটসঅ্যাপ",
+    area: "area location address thikana kothay kothai where naogaon nawgaon district jela elaka ঠিকানা এলাকা কোথায় নওগাঁ জেলা",
+    pkg: "package packages pakej pekej plan প্যাকেজ",
+    time: "time hour hours ghonta ghonta duration somoy monthly month mashik masik সময় সময়কাল ঘণ্টা ঘন্টা মাসিক মাস",
+    emergency: "emergency urgent joruri জরুরি",
+    nurse: "nurse nurses nars নার্স",
+    hygiene: "hygiene clean cleaning bath gosol হাইজিন পরিচ্ছন্নতা গোসল",
+    bed: "bed bedridden rest patient rogi শয্যাশায়ী রেস্ট রোগী বয়স্ক",
+    rx: "prescription doctor daktar প্রেসক্রিপশন ডাক্তার চিকিৎসক"
+  };
+  var STOP = " কি কী আমি আমার আমাকে আমরা আপনি আপনার আপনাদের এর ও এবং বা কি না হয় হবে আছে করব করবো করতে চাই জন্য থেকে একটি একটা এই সেই তা টা টি the a an is are am to of for in on i you your my me do does can how what please and or it ki ami amar apni apnar korbo korte chai ache hobe ";
+
+  function norm(s) {
+    s = String(s == null ? "" : s).toLowerCase();
+    try { s = s.normalize("NFC"); } catch (e) { /* ignore */ }
+    s = s.replace(/[০-৯]/g, function (d) { return String("০১২৩৪৫৬৭৮৯".indexOf(d)); });
+    s = s.replace(/[\u200c\u200d]/g, "");
+    return s.replace(/[^a-z0-9\u0980-\u09ff]+/g, " ").trim();
+  }
+  // তুলনার আগে সব তালিকার শব্দও একই নিয়মে সাজানো হয়
+  var ALIAS = {};
+  Object.keys(GROUPS).forEach(function (g) { GROUPS[g].split(" ").forEach(function (w) { w = norm(w); if (w) ALIAS[w] = "#" + g; }); });
+  var STOPS = {};
+  STOP.split(" ").forEach(function (w) { w = norm(w); if (w) STOPS[w] = true; });
+  // বাংলা বিভক্তি ছেঁটে মূল শব্দ ধরার সহজ চেষ্টা (যেমন বুকিংয়ের -> বুকিং, প্যাকেজগুলো -> প্যাকেজ)
+  var SUFFIX = ["গুলোর", "গুলো", "য়ের", "দের", "টির", "টার", "তে", "কে", "ের", "টি", "টা", "র", "ে", "য়"].map(norm);
+  function stem(w) {
+    if (!/[\u0980-\u09ff]/.test(w)) return w.length > 4 && /s$/.test(w) ? w.slice(0, -1) : w;
+    for (var i = 0; i < SUFFIX.length; i++) {
+      var sf = SUFFIX[i];
+      if (w.length - sf.length >= 3 && w.slice(-sf.length) === sf) return w.slice(0, -sf.length);
+    }
+    return w;
+  }
+  function canon(w) {
+    if (ALIAS[w]) return ALIAS[w];
+    var st = stem(w);
+    return ALIAS[st] || st;
+  }
+  function tokens(s) {
+    var out = [], seen = {};
+    norm(s).split(" ").forEach(function (w) {
+      if (!w || STOPS[w]) return;
+      if (w.length < 2 && !/[0-9]/.test(w)) return;
+      var c = canon(w);
+      if (!seen[c]) { seen[c] = true; out.push(c); }
+    });
+    return out;
+  }
+  function same(a, b) {
+    if (a === b) return true;
+    if (a.charAt(0) === "#" || b.charAt(0) === "#") return false;
+    var s = a.length <= b.length ? a : b, l = s === a ? b : a;
+    return s.length >= 4 && l.indexOf(s) === 0; // লম্বা শব্দের শুরু মিললে একই ধরা হয়
+  }
+  function clean(rows) {
+    var out = (rows || []).filter(function (r) {
+      return r && r.active === true && typeof r.q === "string" && r.q.trim() && typeof r.a === "string" && r.a.trim();
+    }).map(function (r) {
+      return { q: r.q.trim().slice(0, 200), a: r.a.trim().slice(0, 1000), keywords: typeof r.keywords === "string" ? r.keywords.slice(0, 300) : "",
+        order: Number(r.order) || 0, btnBook: r.btnBook === true, btnTrack: r.btnTrack === true, btnCall: r.btnCall === true };
+    });
+    out.sort(function (a, b) { return a.order - b.order || a.q.localeCompare(b.q, "bn"); });
+    return out.slice(0, MAX_QA);
+  }
+  function build(rows) {
+    list = clean(rows);
+    index = list.map(function (r) { return { nq: norm(r.q), qt: tokens(r.q), kt: tokens(r.keywords) }; });
+    return list.length;
+  }
+  // লেখা প্রশ্নের সাথে সবচেয়ে মেলে এমন প্রশ্নোত্তর; ভালো মিল না হলে null
+  function match(text) {
+    var nt = norm(text), qt = tokens(text);
+    if (!nt || !list.length) return null;
+    for (var e = 0; e < index.length; e++) if (index[e].nq === nt) return list[e];
+    if (!qt.length) return null;
+    var df = {};
+    qt.forEach(function (t) {
+      df[t] = 0;
+      index.forEach(function (ix) { if (ix.qt.concat(ix.kt).some(function (x) { return same(x, t); })) df[t]++; });
+    });
+    var best = null, bestScore = 0;
+    index.forEach(function (ix, i) {
+      var score = 0, hits = 0, kwHits = 0;
+      qt.forEach(function (t) {
+        var inK = ix.kt.some(function (x) { return same(x, t); }), inQ = ix.qt.some(function (x) { return same(x, t); });
+        if (!inK && !inQ) return;
+        hits++; if (inK) kwHits++;
+        score += (inK ? 2 : 1) / Math.sqrt(df[t] || 1);
+      });
+      if (!hits) return;
+      var good = kwHits >= 1 || hits >= 2 || (hits === 1 && qt.length <= 2);
+      if (!good) return;
+      score += hits / (qt.length + ix.qt.length); // প্রশ্নটি যত বেশি ঢাকা পড়ে তত ভালো
+      if (score > bestScore) { bestScore = score; best = list[i]; }
+    });
+    return best;
+  }
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function add(node) {
+    log.appendChild(node);
+    while (log.children.length > MAX_LOG) log.removeChild(log.firstChild);
+    log.scrollTop = log.scrollHeight;
+    return node;
+  }
+  function telHref() { var a = document.getElementById("cqTel"); return (a && a.getAttribute("href")) || "tel:01772846012"; }
+  function waHref() { var a = document.getElementById("cqWa"); return (a && a.getAttribute("href")) || "https://wa.me/8801772846012"; }
+  function act(label, href, go) {
+    var a = el("a", "", label); a.setAttribute("href", href);
+    if (/^https:/.test(href)) { a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener"); }
+    if (go) a.addEventListener("click", function () { close(); });
+    return a;
+  }
+  function actions(r) {
+    var box = el("div", "cq-acts");
+    if (r.btnBook) box.appendChild(act("📝 বুকিং করুন", "#booking", true));
+    if (r.btnTrack) box.appendChild(act("🔎 বুকিং ট্র্যাক করুন", "#trackbox", true));
+    if (r.btnCall) { box.appendChild(act("📞 কল করুন", telHref())); box.appendChild(act("💬 হোয়াটসঅ্যাপ", waHref())); }
+    return box.children.length ? box : null;
+  }
+  function answer(r, showQ) {
+    var m = el("div", "cq-msg bot");
+    if (showQ) m.appendChild(el("span", "cq-qt", r.q));
+    m.appendChild(document.createTextNode(r.a));
+    add(m);
+    var a = actions(r); if (a) add(a);
+  }
+  function noMatch() {
+    add(el("div", "cq-msg bot", NO_MATCH + telHref().replace(/^tel:/, "")));
+    add(actions({ btnCall: true }));
+  }
+  function ask(text) {
+    text = String(text || "").replace(/\s+/g, " ").trim().slice(0, 200);
+    if (!text) return null;
+    add(el("div", "cq-msg me", text));
+    var r = match(text);
+    if (r) answer(r, norm(r.q) !== norm(text)); else noMatch();
+    return r;
+  }
+  function renderSugs() {
+    while (sugs.firstChild) sugs.removeChild(sugs.firstChild);
+    list.slice(0, 8).forEach(function (r) {
+      var b = el("button", "", r.q); b.type = "button"; b.title = r.q;
+      b.addEventListener("click", function () { add(el("div", "cq-msg me", r.q)); answer(r, false); });
+      sugs.appendChild(b);
+    });
+  }
+  function open() {
+    if (!list.length) return;
+    panel.hidden = false; btn.setAttribute("aria-expanded", "true");
+    if (!greeted) { greeted = true; add(el("div", "cq-msg bot", "আসসালামু আলাইকুম। নিচের প্রশ্নগুলোর একটি বেছে নিন অথবা নিজের প্রশ্ন লিখুন।")); }
+    try { input.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+  }
+  function close() { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); }
+  btn.addEventListener("click", function () { if (panel.hidden) open(); else close(); });
+  document.getElementById("cqClose").addEventListener("click", close);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !panel.hidden) close(); });
+  form.addEventListener("submit", function (e) { e.preventDefault(); var v = input.value; input.value = ""; ask(v); });
+
+  // rows = chatqa-এর ডকুমেন্টগুলো; on = সহকারী চালু কি না। চালু ও অন্তত একটি চালু প্রশ্নোত্তর থাকলে তবেই বোতাম দেখায়
+  function setup(rows, on) {
+    var n = on === true ? build(rows) : build([]);
+    if (!n) close();
+    btn.hidden = !n;
+    renderSugs();
+    return n;
+  }
+  window.AJ_CHAT = { setup: setup, match: match, ask: ask, tokens: tokens, norm: norm, open: open, close: close,
+    count: function () { return list.length; }, NO_MATCH: NO_MATCH };
+
+  function load(home) {
+    if (!home || home.chatOn !== true) return; // বন্ধ, বা site/home পড়া যায়নি
+    try {
+      var cfg = window.AJ_FIREBASE_CONFIG;
+      if (!cfg || typeof firebase === "undefined" || !firebase.firestore) return;
+      if (Object.values(cfg).includes("PASTE_HERE")) return;
+      if (!firebase.apps.length) firebase.initializeApp(cfg);
+      firebase.firestore().collection("chatqa").limit(MAX_QA).get().then(function (snap) {
+        setup(snap.docs.map(function (d) { return d.data(); }), true);
+      }).catch(function () { /* পড়া না গেলে বোতাম লুকানোই থাকে */ });
+    } catch (e) { /* ignore */ }
+  }
+  if (window.AJ_HOME && window.AJ_HOME.whenReady) window.AJ_HOME.whenReady(load);
 })();
 </script>
 <script src="js/track.js?v=1"></script>
