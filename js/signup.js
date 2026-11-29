@@ -70,13 +70,28 @@
     note.classList.remove("hidden");
   }
   function showForm() { loading.classList.add("hidden"); form.classList.remove("hidden"); }
-  function showDone(name) {
+  // আসল ইমেইল নিশ্চিত করতে Firebase একটি যাচাইয়ের লিংক পাঠায়। ফল: "sent" | "already" | "failed"
+  function sendVerify(user) {
+    if (!user || user.emailVerified === true) return Promise.resolve("already");
+    if (typeof user.sendEmailVerification !== "function") return Promise.resolve("failed");
+    return user.sendEmailVerification().then(function () { return "sent"; }, function () { return "failed"; });
+  }
+  function showDone(name, verify, email) {
     form.classList.add("hidden"); loading.classList.add("hidden");
     AJ.clear(done);
     done.appendChild(h("div", { class: "ok-box" },
       h("strong", { text: "আবেদন জমা হয়েছে।" }),
       h("div", { text: (name ? name + ", " : "") + "আপনার আবেদন অনুমোদনের অপেক্ষায় আছে। অ্যাডমিন অনুমোদন দিলে এই ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করতে পারবেন।" }),
       h("div", { class: "small", text: "জরুরি প্রয়োজনে কল করুন: 01772846012" })));
+    if (verify === "sent") {
+      done.appendChild(h("div", { class: "warn-box" },
+        h("strong", { text: "এখনই আপনার ইমেইল নিশ্চিত করুন" }),
+        h("div", { text: "আপনার ইমেইলে (" + (email || "") + ") একটি যাচাইয়ের লিংক পাঠানো হয়েছে। ইনবক্স বা স্প্যাম ফোল্ডার খুলে লিংকে চাপ দিন। ইমেইল নিশ্চিত না করলে অনুমোদনের পরেও লগইন করা যাবে না।" })));
+    } else if (verify === "failed") {
+      done.appendChild(h("div", { class: "warn-box" },
+        h("strong", { text: "যাচাইয়ের লিংক এখন পাঠানো যায়নি" }),
+        h("div", { text: "লগইন পাতায় এই ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন, সেখানে \"লিংক আবার পাঠান\" বোতাম পাবেন। ইমেইল নিশ্চিত না করলে লগইন করা যাবে না।" })));
+    }
     done.appendChild(h("a", { class: "btn btn-main btn-block", href: "login.html", text: "লগইন পাতায় যান" }));
     done.classList.remove("hidden");
   }
@@ -119,16 +134,19 @@
       // টোকেনের ইমেইলই লেখা হয় (নিয়মে মিলিয়ে দেখা হয়)
       var profile = buildProfile(d, user.email || d.email, AJ.now());
       return AJ.db.collection("users").doc(user.uid).set(profile).then(function () {
-        return AJ.auth.signOut().catch(function () { /* ignore */ });
+        // আবেদন জমা হওয়ার পরে যাচাইয়ের লিংক, তারপর লগআউট
+        return sendVerify(user).then(function (v) {
+          return AJ.auth.signOut().catch(function () { /* ignore */ }).then(function () { return { verify: v, email: user.email || d.email }; });
+        });
       }, function (werr) {
         // লগইন তৈরি হয়েছে কিন্তু আবেদন জমা হয়নি: একই পাতায় আবার জমা দেওয়ার সুযোগ
         completeMode(user);
         werr.ajStage = "profile";
         throw werr;
       });
-    }).then(function () {
+    }).then(function (r) {
       busy = false;
-      showDone(d.name);
+      showDone(d.name, r && r.verify, r && r.email);
     }).catch(function (err2) {
       busy = false; btn.disabled = false;
       if (err2 && err2.ajStage === "profile") {

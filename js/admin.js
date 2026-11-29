@@ -61,6 +61,66 @@
   function phoneOf(p) { return S.contacts[p.id] || p.phone || ""; }
   AJA.phoneOf = phoneOf;
 
+  // ================= হোয়াটসঅ্যাপে "সেবা সম্পন্ন" জানানো (শুধু অ্যাডমিন প্যানেল) =================
+  // এই কোড শুধু admin.js-এ আছে; নার্স বা অভিভাবকের পাতায় এই ফাইল লোড হয় না, আর নম্বর পড়ার নিয়মও বদলায়নি।
+  // কিছুই নিজে থেকে যায় না: বোতাম চাপলে অ্যাডমিনের নিজের হোয়াটসঅ্যাপ তৈরি বার্তাসহ খোলে, পাঠানো তিনিই চাপেন।
+  // বাংলাদেশি মোবাইল নম্বরকে wa.me-র উপযোগী (8801XXXXXXXXX) করে; ঠিক না হলে খালি
+  function waNumber(raw) {
+    var d = AJ.asciiDigits(raw).replace(/[^0-9]/g, "");
+    if (d.indexOf("00880") === 0) d = d.slice(2);
+    if (/^01[3-9][0-9]{8}$/.test(d)) d = "88" + d;
+    else if (/^1[3-9][0-9]{8}$/.test(d)) d = "880" + d;
+    return /^8801[3-9][0-9]{8}$/.test(d) ? d : "";
+  }
+  // বার্তায় শুধু তারিখ, রোগীর নাম ও আইডি, সেবার নাম, নার্সের নাম। ওষুধ, রোগ, রক্তচাপ বা নোট কখনো নয়।
+  function waMessage(v, p) {
+    v = v || {}; p = p || {};
+    var when = AJ.toDate(v.visitAt) ? AJ.fmt(v.visitAt) : "";
+    var name = String(p.name || "").trim(), no = String(p.patientNo || "").trim();
+    var service = String(v.service || "").replace(/\s+/g, " ").trim();
+    if (service.length > 100) service = service.slice(0, 100) + "…";
+    var nurse = String(v.nurseName || "").trim();
+    var who = name ? "রোগী " + name + (no ? " (" + no + ")" : "") + "-এর" : (no ? "রোগী (" + no + ")-এর" : "রোগীর");
+    return "আমার যত্ন নার্সিং হোম সার্ভিস: " + (when ? when + " তারিখে " : "") + who + " " +
+      (service ? service + " সেবা" : "সেবা") + " সম্পন্ন হয়েছে।" + (nurse ? " নার্স: " + nurse + "।" : "") +
+      " যেকোনো প্রয়োজনে কল করুন: 01772846012";
+  }
+  function waUrl(number, text) { return "https://wa.me/" + number + "?text=" + encodeURIComponent(text); }
+  // p = রোগী, v = ভিজিট, ref = ভিজিটের ডকুমেন্ট (থাকলে "জানানো হয়েছে" চিহ্ন রাখা হয়; ভিজিট বদলানোর অনুমতি আগে থেকেই শুধু অ্যাডমিনের)
+  function waNotify(v, p, ref, mark) {
+    if (!p) { AJ.toast("রোগীর তথ্য পাওয়া যায়নি।", true); return false; }
+    var raw = phoneOf(p) || p.guardianPhone || "";
+    if (!raw && S.contacts[p.id] === undefined) {
+      loadContacts();
+      AJ.toast("নম্বর লোড হচ্ছে। একটু পরে আবার চাপুন।", true);
+      return false;
+    }
+    var num = waNumber(raw);
+    if (!num) {
+      AJ.toast(raw
+        ? "অভিভাবকের মোবাইল নম্বরটি সঠিক নয়। রোগীর তথ্যে গিয়ে নম্বরটি ঠিক করুন (যেমন 017XXXXXXXX)।"
+        : "এই রোগীর অভিভাবকের মোবাইল নম্বর নেই। রোগীর তথ্যে গিয়ে নম্বর যোগ করুন।", true);
+      return false;
+    }
+    window.open(waUrl(num, waMessage(v, p)), "_blank", "noopener");
+    if (ref && typeof ref.update === "function") {
+      ref.update({ notifiedAt: AJ.now(), notifiedBy: me.uid }).then(function () {
+        if (mark) mark(new Date());
+        if (AJ.log) AJ.log("wa-notify", p.id, String(v.service || "").slice(0, 100));
+      }).catch(function () { /* চিহ্ন রাখা না গেলেও হোয়াটসঅ্যাপ খোলা হয়েছে */ });
+    }
+    return true;
+  }
+  function waButton(v, p, ref) {
+    var badge = h("span", { class: "badge confirmed", title: "হোয়াটসঅ্যাপ খোলা হয়েছিল; পাঠানো হয়েছে কি না হোয়াটসঅ্যাপে দেখুন" });
+    function mark(ts) { badge.textContent = "জানানো হয়েছে" + (ts ? " · " + AJ.fmt(ts) : ""); badge.classList.remove("hidden"); }
+    if (v.notifiedAt) mark(v.notifiedAt); else badge.classList.add("hidden");
+    return [
+      h("button", { class: "btn btn-soft btn-sm wa-btn", type: "button", text: "হোয়াটসঅ্যাপে জানান", onclick: function () { waNotify(v, p, ref, mark); } }),
+      badge];
+  }
+  AJA.waNumber = waNumber; AJA.waMessage = waMessage; AJA.waUrl = waUrl; AJA.waNotify = waNotify;
+
   function listen() {
     db.collection("bookings").orderBy("createdAt", "desc").limit(300).onSnapshot(function (snap) {
       S.bookings = snap.docs.map(function (d) { var x = d.data(); x.id = d.id; return x; });
@@ -76,7 +136,10 @@
     }, function (err) { showListError("patientList", err); });
 
     db.collection("users").onSnapshot(function (snap) {
-      S.users = snap.docs.map(function (d) { var x = d.data(); x.id = d.id; return x; });
+      var all = snap.docs.map(function (d) { var x = d.data(); x.id = d.id; return x; });
+      // মুছে ফেলা অ্যাকাউন্ট (status: "deleted") তালিকা, গণনা বা রোগীর সংযোগে আসে না; শুধু একই ইমেইলে আবার খোলার সময় কাজে লাগে
+      S.deletedUsers = all.filter(function (u) { return u.status === "deleted"; });
+      S.users = all.filter(function (u) { return u.status !== "deleted"; });
       S.users.sort(function (a, b) { return String(a.name || "").localeCompare(String(b.name || ""), "bn"); });
       fire();
       renderUsers(); renderPatients();
@@ -401,12 +464,12 @@
           if (snap.empty) { visitList.appendChild(h("div", { class: "empty", text: "এখনো কোনো ভিজিট লেখা হয়নি।" })); return; }
           snap.docs.forEach(function (d) {
             var v = d.data();
-            visitList.appendChild(AJ.visitCard(v, h("button", { class: "btn btn-danger btn-sm", type: "button", text: "এই রেকর্ড মুছুন",
+            visitList.appendChild(AJ.visitCard(v, [waButton(v, patientById(patient.id) || patient, d.ref), h("button", { class: "btn btn-danger btn-sm", type: "button", text: "এই রেকর্ড মুছুন",
               onclick: function () {
                 if (!window.confirm("এই ভিজিট রেকর্ডটি স্থায়ীভাবে মুছে ফেলবেন?")) return;
                 d.ref.delete().then(function () { AJ.toast("রেকর্ড মুছে ফেলা হয়েছে।"); if (AJ.log) AJ.log("visit-delete", patient.id, v.service); })
                   .catch(function (err) { AJ.toast(AJ.errText(err), true); });
-              } })));
+              } })]));
           });
         }, function (err) { AJ.clear(visitList).appendChild(h("div", { class: "warn-box", text: AJ.errText(err) })); });
     }
@@ -606,7 +669,7 @@
         .then(function (snap) {
           snap.docs.forEach(function (d) {
             var v = d.data();
-            all.push({ v: v, patientLabel: (p.name || "") + (p.patientNo ? " (" + p.patientNo + ")" : ""), ms: (AJ.toDate(v.visitAt) || new Date(0)).getTime() });
+            all.push({ v: v, pid: p.id, ref: d.ref, patientLabel: (p.name || "") + (p.patientNo ? " (" + p.patientNo + ")" : ""), ms: (AJ.toDate(v.visitAt) || new Date(0)).getTime() });
           });
         }, function () { failed++; })
         .then(worker);
@@ -639,7 +702,7 @@
     var rows = S.visits.filter(function (x) { return !S.visitsNurse || x.v.nurseId === S.visitsNurse; });
     if (!rows.length) { list.appendChild(h("div", { class: "empty", text: "কোনো সেবার রেকর্ড পাওয়া যায়নি।" })); return; }
     list.appendChild(h("div", { class: "small muted", text: "মোট " + AJ.bn(rows.length) + " টি রেকর্ড" + (rows.length > VISITS_SHOW ? ", সর্বশেষ " + AJ.bn(VISITS_SHOW) + " টি দেখানো হচ্ছে" : "") }));
-    rows.slice(0, VISITS_SHOW).forEach(function (x) { list.appendChild(AJ.visitCard(x.v, null, x.patientLabel)); });
+    rows.slice(0, VISITS_SHOW).forEach(function (x) { list.appendChild(AJ.visitCard(x.v, waButton(x.v, patientById(x.pid), x.ref), x.patientLabel)); });
   }
 
   function randomPassword() {
@@ -654,7 +717,9 @@
     var app = null;
     firebase.apps.forEach(function (a) { if (a.name === "aj-secondary") app = a; });
     if (!app) app = firebase.initializeApp(AJ.config, "aj-secondary");
-    return app.auth();
+    var a = app.auth();
+    try { a.languageCode = "bn"; } catch (e) { /* ignore */ }
+    return a;
   }
 
   function newUserSheet() {
@@ -701,14 +766,20 @@
       }
       return batch.commit();
     }
-    function showDone(data, password) {
+    // verifySent: যাচাইয়ের লিংক পাঠানো গেছে কি না (true/false)
+    function showDone(data, password, verifySent) {
       var loginUrl = new URL("login.html", window.location.href).href;
-      var text = "আমার যত্ন - লগইন তথ্য\nলিংক: " + loginUrl + "\nইমেইল: " + data.email + "\nসাময়িক পাসওয়ার্ড: " + password + "\nলগইনের পরে \"পাসওয়ার্ড\" বোতাম থেকে নিজের পাসওয়ার্ড বসিয়ে নিন।";
+      var must = data.role !== "admin";
+      var vLine = verifySent
+        ? "এই ইমেইলে একটি যাচাইয়ের লিংক পাঠানো হয়েছে। ইনবক্স বা স্প্যাম ফোল্ডার খুলে আগে সেই লিংকে চাপ দিন" + (must ? ", নইলে লগইন হবে না।" : "।")
+        : "যাচাইয়ের লিংক পাঠানো যায়নি। লগইন পাতায় ইমেইল ও পাসওয়ার্ড দিলে \"লিংক আবার পাঠান\" বোতাম আসবে" + (must ? "; ইমেইল নিশ্চিত না করলে লগইন হবে না।" : "।");
+      var text = "আমার যত্ন - লগইন তথ্য\nলিংক: " + loginUrl + "\nইমেইল: " + data.email + "\nসাময়িক পাসওয়ার্ড: " + password + "\n" + vLine + "\nলগইনের পরে \"পাসওয়ার্ড\" বোতাম থেকে নিজের পাসওয়ার্ড বসিয়ে নিন।";
       AJ.clear(result);
       result.appendChild(h("div", { class: "ok-box" },
         h("strong", { text: "অ্যাকাউন্ট খোলা হয়েছে।" }),
         h("div", { text: "ইমেইল: " + data.email }),
         h("div", { text: "সাময়িক পাসওয়ার্ড: " + password }),
+        h("div", { class: verifySent ? "" : "warn-box", text: vLine }),
         h("div", { class: "small", text: "এই পাসওয়ার্ড আর দেখানো হবে না। এখনই কপি করে ব্যবহারকারীকে দিন।" }),
         h("div", { class: "card-actions" },
           h("button", { class: "btn btn-soft btn-sm", type: "button", text: "লগইন তথ্য কপি করুন", onclick: function () {
@@ -717,6 +788,30 @@
             } else AJ.toast("কপি করা যায়নি। হাতে লিখে নিন।", true);
           } }))));
       form.querySelectorAll("input, select, button[type=submit]").forEach(function (el) { el.disabled = true; });
+    }
+    // একই ইমেইলের মুছে ফেলা অ্যাকাউন্ট থাকলে সেটি ফিরিয়ে আনা হয়: নতুন নাম/ভূমিকা বসে, আর পাসওয়ার্ড বসানোর লিংক যায়।
+    // (অন্যের লগইনের পাসওয়ার্ড এখান থেকে বদলানো যায় না, তাই ফর্মের সাময়িক পাসওয়ার্ডটি এখানে কাজে লাগে না।)
+    function findDeleted(emailLc) {
+      var list = S.deletedUsers || [];
+      for (var i = 0; i < list.length; i++) if (String(list[i].email || "").toLowerCase() === emailLc) return list[i];
+      return null;
+    }
+    function restore(tomb, data, pid) {
+      data.restoredAt = AJ.now(); data.restoredBy = me.uid;
+      return saveProfile(tomb.id, data, pid).then(function () {
+        if (AJ.log) AJ.log("account-restore", null, data.email);
+        return AJ.auth.sendPasswordResetEmail(data.email).then(function () { return true; }, function () { return false; });
+      }).then(function (mailed) {
+        AJ.clear(result);
+        result.appendChild(h("div", { class: "ok-box" },
+          h("strong", { text: "মুছে ফেলা অ্যাকাউন্টটি আবার চালু হয়েছে।" }),
+          h("div", { text: "ইমেইল: " + data.email + " · ভূমিকা: " + (AJ.ROLE_LABEL[data.role] || "") }),
+          h("div", { class: mailed ? "" : "warn-box", text: mailed
+            ? "এই ইমেইলে নতুন পাসওয়ার্ড বসানোর লিংক পাঠানো হয়েছে। ব্যবহারকারী সেই লিংক থেকে নিজের পাসওয়ার্ড বসিয়ে লগইন করবেন।"
+            : "পাসওয়ার্ড বসানোর লিংক পাঠানো যায়নি। ব্যবহারকারীর পাতা খুলে \"পাসওয়ার্ড রিসেটের ইমেইল পাঠান\" চাপুন।" }),
+          h("div", { class: "small", text: "উপরের সাময়িক পাসওয়ার্ডটি এই অ্যাকাউন্টে কাজ করবে না। ইমেইল নিশ্চিত করা না থাকলে লগইন পাতায় যাচাইয়ের লিংক চাওয়া যাবে।" })));
+        form.querySelectorAll("input, select, button[type=submit]").forEach(function (el) { el.disabled = true; });
+      });
     }
 
     form.addEventListener("submit", function (e) {
@@ -735,22 +830,44 @@
       btn.disabled = true;
 
       if (pending && pending.email === data.email) {
-        saveProfile(pending.uid, data, pid).then(function () { showDone(data, pending.password); pending = null; })
+        saveProfile(pending.uid, data, pid).then(function () { showDone(data, pending.password, pending.verifySent); pending = null; })
           .catch(function (err) { btn.disabled = false; msg.textContent = AJ.errText(err); });
         return;
       }
       var sAuth = secondaryAuth();
       var password = pw.value;
+      var verifySent = false;
       sAuth.setPersistence(firebase.auth.Auth.Persistence.NONE)
         .then(function () { return sAuth.createUserWithEmailAndPassword(data.email, password); })
         .then(function (cred) {
           var uid = cred.user.uid;
-          pending = { uid: uid, email: data.email, password: password };
-          return sAuth.signOut().catch(function () { /* ignore */ }).then(function () { return saveProfile(uid, data, pid); });
+          pending = { uid: uid, email: data.email, password: password, verifySent: false };
+          // নতুন ঠিকানায় যাচাইয়ের লিংক (লগআউটের আগে, কারণ লিংক পাঠাতে ওই অ্যাকাউন্টে লগইন থাকা লাগে)
+          var send = (typeof cred.user.sendEmailVerification === "function")
+            ? cred.user.sendEmailVerification().then(function () { return true; }, function () { return false; })
+            : Promise.resolve(false);
+          return send.then(function (ok) {
+            verifySent = ok; pending.verifySent = ok;
+            return sAuth.signOut().catch(function () { /* ignore */ });
+          }).then(function () { return saveProfile(uid, data, pid); });
         })
-        .then(function () { showDone(data, password); pending = null; })
+        .then(function () { showDone(data, password, verifySent); pending = null; })
         .catch(function (err) {
           btn.disabled = false;
+          if (!pending && err && err.code === "auth/email-already-in-use") {
+            var tomb = findDeleted(data.email);
+            if (!tomb) {
+              msg.textContent = "এই ইমেইলে আগে থেকেই একটি অ্যাকাউন্ট আছে। তালিকায় না থাকলে ওই ব্যক্তিকে লগইন পাতা থেকে একবার লগইন করতে বলুন।";
+              return;
+            }
+            if (!window.confirm("এই ইমেইলের একটি মুছে ফেলা অ্যাকাউন্ট আছে। সেটি আবার চালু করবেন?\n\nনতুন নাম ও ভূমিকা বসবে, আর ওই ইমেইলে নতুন পাসওয়ার্ড বসানোর লিংক যাবে।")) {
+              msg.textContent = "অ্যাকাউন্ট খোলা হয়নি। এই ইমেইলের মুছে ফেলা অ্যাকাউন্টটি আগের মতোই বন্ধ আছে।";
+              return;
+            }
+            btn.disabled = true;
+            restore(tomb, data, pid).catch(function (rerr) { btn.disabled = false; msg.textContent = AJ.errText(rerr); });
+            return;
+          }
           if (pending) {
             email.readOnly = true; pw.readOnly = true;
             msg.textContent = "লগইন তৈরি হয়েছে, কিন্তু অনুমতি সংরক্ষণ হয়নি। আবার \"অ্যাকাউন্ট খুলুন\" চাপুন। (" + AJ.errText(err) + ")";
@@ -759,6 +876,62 @@
     });
     syncRole();
     AJ.openSheet("নতুন অ্যাকাউন্ট", form);
+  }
+
+  // অ্যাকাউন্ট মুছে ফেলা: প্রবেশ স্থায়ীভাবে বন্ধ, রোগীর সংযোগ ও টিমের নাম সরানো, ব্যক্তিগত তথ্য মোছা।
+  // users/{uid} ডকুমেন্টে শুধু একটি ফাঁকা চিহ্ন থাকে (ইমেইল + ভূমিকা + status "deleted"), যাতে ওই লগইন দিয়ে
+  // আর কখনো কিছু দেখা বা নতুন আবেদন করা না যায়। (ব্রাউজার থেকে অন্যের Firebase লগইন-রেকর্ড নিজে মোছা যায় না।)
+  function tombstoneOf(u) {
+    return {
+      role: AJ.ROLE_LABEL[u.role] && u.role !== "admin" ? u.role : "family",
+      email: String(u.email || "").toLowerCase(), name: "", active: false, status: "deleted", patientIds: [],
+      deletedAt: AJ.now(), deletedBy: me.uid
+    };
+  }
+  function linkedPatientsOf(uid) {
+    return S.patients.filter(function (p) {
+      return (p.nurseIds || []).indexOf(uid) !== -1 || (p.familyIds || []).indexOf(uid) !== -1;
+    });
+  }
+  // পুরোনো রোগীর ডকুমেন্টে এখনো নম্বর থাকলে নিয়ম অনুযায়ী সেটি বদলানো যায় না ("পুরনো রোগীর নম্বর সরিয়ে নিন" চাপার আগে)
+  function hasOldPhone(p) { return p.phone !== undefined || p.guardianPhone !== undefined; }
+  AJA.tombstoneOf = tombstoneOf; AJA.deleteAccount = deleteAccount;
+  AJA.editUserSheet = function (u) { return editUserSheet(u); }; AJA.newUserSheet = function () { return newUserSheet(); };
+  function deleteAccount(u, msg, btnEl) {
+    if (u.id === me.uid || u.role === "admin") return;
+    var label = (u.name || "") + (u.email ? " (" + u.email + ")" : "");
+    if (!window.confirm("\"" + label + "\" এর অ্যাকাউন্ট মুছে ফেলবেন?\n\nএই ব্যক্তি আর কখনো লগইন করে কিছু দেখতে পারবেন না, সব রোগীর সংযোগ সরে যাবে এবং জমা দেওয়া ব্যক্তিগত তথ্য মুছে যাবে।")) return;
+    var linked = linkedPatientsOf(u.id);
+    var doable = linked.filter(function (p) { return !hasOldPhone(p); });
+    var skipped = linked.length - doable.length;
+    var ops = [];
+    doable.forEach(function (p) {
+      var up = { nurseIds: FV.arrayRemove(u.id), familyIds: FV.arrayRemove(u.id), updatedAt: AJ.now(), updatedBy: me.uid };
+      up["nurseNames." + u.id] = FV.delete();
+      ops.push({ ref: db.collection("patients").doc(p.id), data: up });
+    });
+    // প্রথম ব্যাচেই প্রবেশ বন্ধ হয় (চিহ্ন + টিম থেকে সরানো); রোগীর সংযোগ ৪০০টি করে ব্যাচে সরানো হয়
+    function run(i, first) {
+      var b = db.batch();
+      if (first) {
+        b.set(db.collection("users").doc(u.id), tombstoneOf(u));
+        if (S.team[u.id]) b.delete(db.collection("team").doc(u.id));
+      }
+      ops.slice(i, i + 400).forEach(function (o) { b.update(o.ref, o.data); });
+      return b.commit().then(function () { return (i + 400 < ops.length) ? run(i + 400, false) : null; });
+    }
+    if (btnEl) btnEl.disabled = true;
+    msg.className = "msg ok"; msg.textContent = "মুছে ফেলা হচ্ছে…";
+    run(0, true).then(function () {
+      if (AJ.log) AJ.log("account-delete", null, String(u.email || u.name || "").slice(0, 190));
+      AJ.toast(skipped
+        ? "অ্যাকাউন্ট মুছে ফেলা হয়েছে, প্রবেশ বন্ধ। " + AJ.bn(skipped) + " জন পুরোনো রোগীর তালিকা থেকে নামটি পরের সংরক্ষণে সরে যাবে।"
+        : "অ্যাকাউন্ট মুছে ফেলা হয়েছে।");
+      AJ.closeSheet();
+    }).catch(function (err) {
+      if (btnEl) btnEl.disabled = false;
+      msg.className = "msg err"; msg.textContent = AJ.errText(err);
+    });
   }
 
   function editUserSheet(u) {
@@ -806,15 +979,12 @@
           .catch(function (err) { AJ.toast(AJ.errText(err), true); });
       } }),
       msg,
-      (!isSelf && !linkedIds.length && u.active !== true) ? h("button", { class: "btn btn-danger btn-block", type: "button", text: "এই আবেদন/অ্যাকাউন্টের তথ্য মুছুন", onclick: function () {
-        if (!window.confirm("\"" + (u.name || "") + "\" এর জমা দেওয়া তথ্য স্থায়ীভাবে মুছে যাবে। মুছে ফেলবেন?")) return;
-        var b = db.batch();
-        b.delete(db.collection("users").doc(u.id));
-        if (S.team[u.id]) b.delete(db.collection("team").doc(u.id));
-        b.commit().then(function () { AJ.toast("মুছে ফেলা হয়েছে।"); AJ.closeSheet(); })
-          .catch(function (err) { msg.className = "msg err"; msg.textContent = AJ.errText(err); });
+      (!isSelf && u.role !== "admin") ? h("button", { class: "btn btn-danger btn-block", type: "button", id: "delAccountBtn", text: "অ্যাকাউন্ট মুছে ফেলুন", onclick: function () {
+        deleteAccount(u, msg, this);
       } }) : null,
-      h("div", { class: "info-box", text: "লগইনটি পুরোপুরি মুছতে চাইলে Firebase Console > Authentication থেকে মুছতে হবে; নইলে ওই ব্যক্তি আবার আবেদন করতে পারবেন। এখানে \"চালু\" টিক তুলে দিলেই প্রবেশ বন্ধ হয়ে যায়।" }));
+      (!isSelf && u.role !== "admin")
+        ? h("div", { class: "info-box", text: "\"অ্যাকাউন্ট মুছে ফেলুন\" চাপলে এই ব্যক্তি আর কখনো লগইন করে কিছু দেখতে পারবেন না, সব রোগীর সংযোগ সরে যাবে, জমা দেওয়া ব্যক্তিগত তথ্য মুছে যাবে এবং নামটি এই তালিকা থেকে সরে যাবে। পরে একই ইমেইলে \"নতুন অ্যাকাউন্ট\" খুললে পুরোনোটি আবার চালু করার সুযোগ পাবেন। শুধু সাময়িকভাবে বন্ধ রাখতে চাইলে \"চালু\" টিক তুলে সংরক্ষণ করুন।" })
+        : h("div", { class: "info-box", text: "অ্যাডমিন অ্যাকাউন্ট এখান থেকে মুছে ফেলা যায় না।" }));
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();

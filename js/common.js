@@ -17,8 +17,11 @@
     if (!firebase.apps.length) firebase.initializeApp(AJ.config);
     AJ.auth = firebase.auth();
     AJ.db = firebase.firestore();
+    try { AJ.auth.languageCode = "bn"; } catch (e) { /* ইমেইলের ভাষা বসানো না গেলে ডিফল্ট ভাষায় যাবে */ }
     return true;
   };
+  // নার্স ও রোগীর পরিবারের জন্য ইমেইল যাচাই বাধ্যতামূলক; অ্যাডমিনের জন্য কখনো নয়।
+  AJ.needsVerify = function (role) { return role === "nurse" || role === "family"; };
   AJ.now = function () { return firebase.firestore.FieldValue.serverTimestamp(); };
 
   // ---------- DOM সহায়ক (সব লেখা textContent দিয়ে বসে, innerHTML নয়) ----------
@@ -148,6 +151,8 @@
         if (p.active !== true || !AJ.ROLE_LABEL[p.role]) {
           return AJ.auth.signOut().then(function () { window.location.replace("login.html?e=noaccess"); });
         }
+        // ইমেইল যাচাই হয়নি (নার্স/পরিবার): লগইন পাতায়, সেখানে যাচাইয়ের লিংক পাঠানোর ব্যবস্থা আছে। অ্যাডমিন বাদ।
+        if (AJ.needsVerify(p.role) && user.emailVerified !== true) { window.location.replace("login.html"); return; }
         if (p.role !== role) { window.location.replace(AJ.homeFor(p.role)); return; }
         if (started) return;
         started = true;
