@@ -924,7 +924,7 @@
       </div>
       <div>
         <h4>যোগাযোগ</h4>
-        <p>📞 <a href="tel:01772846012">01772846012</a><br>✉️ <a href="mailto:nurserejuwan@gmail.com">nurserejuwan@gmail.com</a><br>📍 নওগাঁ সদর, নওগাঁ<br>📘 <a href="https://www.facebook.com/amarjotno" target="_blank" rel="noopener">fb/amarjotno</a></p>
+        <p>📞 <a href="tel:01772846012">01772846012</a><br>✉️ <a href="mailto:nurserejuwan@gmail.com">nurserejuwan@gmail.com</a><br>📍 নওগাঁ সদর, নওগাঁ<br>📘 <a href="https://www.facebook.com/amrjotno" target="_blank" rel="noopener">fb/amarjotno</a></p>
       </div>
     </div>
     <div class="ft-bottom">© আমার যত্ন নার্সিং হোম সার্ভিস। সর্বস্বত্ব সংরক্ষিত।<a class="ft-login" href="login.html">রোগীর অভিভাবক লগইন</a><a class="ft-login" href="login.html">নার্স / অ্যাডমিন লগইন</a><a class="ft-login" href="signup.html">নার্স হিসেবে যোগ দিন</a></div>
@@ -1075,21 +1075,14 @@
   // Firebase কনফিগ এখন js/firebase-config.js ফাইলে (সব পেজ একই কনফিগ পড়ে)
   const NOTICE_FIREBASE_CONFIG = window.AJ_FIREBASE_CONFIG || { apiKey: "PASTE_HERE" };
 
-  // ১) আপডেটের নোটিশ: বন্ধ করা যাবে না, ৫ সেকেন্ড কাউন্টডাউন
-  //    অ্যাডমিন পোর্টাল থেকে বদলালে এটাই দেখাবে। Firebase না থাকলে এই লেখা দেখাবে।
+  // একটাই নোটিশ: অ্যাডমিন প্যানেলের "নোটিশ ও সেটিংস" থেকে বদলানো যায়।
+  // ক্রস দিয়ে বন্ধ করা যায়, আর ৩ সেকেন্ডের বেশি থাকে না।
   const UPDATE_DEFAULT = {
     enabled: true,
-    title: "ওয়েবসাইট আপডেট চলমান",
-    text: "আপনাদের আরও উন্নত সেবা প্রদানের লক্ষ্যে আমাদের নতুন ওয়েবসাইটের কাজ চলমান রয়েছে।\nখুব শীঘ্রই আমরা পূর্ণাঙ্গভাবে চালু হবো। সাময়িক অসুবিধার জন্য দুঃখিত।"
+    title: "আমার যত্ন নার্সিং হোম সার্ভিস",
+    text: "নওগাঁ জেলায় বাড়িতে নার্সিং সেবা।\nবুকিং ও পরামর্শের জন্য কল করুন: 01772846012"
   };
-  const UPDATE_SECONDS = 5;
-
-  // ২) সাধারণ নোটিশ: ক্রস দিয়ে বন্ধ করা যাবে, ৬ সেকেন্ড পরে নিজে বন্ধ হবে
-  const NOTICE_LIST = [
-    { enabled: true, title: "অনলাইন বুকিং সুবিধা", text: "ওয়েবসাইট থেকে এখন সরাসরি সেবার বুকিং দেওয়া যাচ্ছে।\nফর্মটি পূরণ করে হোয়াটসঅ্যাপে নিশ্চিত করুন।" },
-    { enabled: true, title: "জরুরি অবস্থায় করণীয়", text: "রোগীর অবস্থা হঠাৎ গুরুতর হলে অবিলম্বে নিকটস্থ হাসপাতাল বা জরুরি সেবায় যোগাযোগ করুন।\nসাধারণ বুকিং ও পরামর্শের জন্য কল করুন: 01772846012" },
-  ];
-  const NORMAL_SECONDS = 6;
+  const NOTICE_SECONDS = 3;
 
   (function () {
     const overlay = document.getElementById("ntOverlay");
@@ -1149,19 +1142,11 @@
       }
     }
 
-    function pickNotice() {
-      return NOTICE_LIST[Math.floor(Math.random() * NOTICE_LIST.length)];
-    }
-
     async function runNotices() {
       await new Promise((r) => setTimeout(r, 700));
-      const update = await getUpdateNotice();
-      if (update && update.enabled) {
-        await showOne(update, UPDATE_SECONDS, false);
-      }
-      const normal = pickNotice();
-      if (normal && normal.enabled) {
-        await showOne(normal, NORMAL_SECONDS, true);
+      const n = await getUpdateNotice();
+      if (n && n.enabled && (n.text || n.title)) {
+        await showOne(n, NOTICE_SECONDS, true);
       }
     }
 
