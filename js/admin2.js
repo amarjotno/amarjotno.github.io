@@ -327,7 +327,12 @@
         packages[name] = { price: fields[name].price.value.trim().slice(0, 60), text: fields[name].text.value.trim().slice(0, 200) };
       });
       var btn = $("setBtn"); btn.disabled = true;
-      ref.set({ phone: phone, whatsapp: wa, packages: packages, updatedAt: AJ.now(), updatedBy: me.uid })
+      // "মূল্য তালিকা" ট্যাবের সংরক্ষিত দাম (packages._prices) যেন মুছে না যায়: আগে সর্বশেষ ডকুমেন্ট পড়ে নেওয়া
+      ref.get({ source: "server" }).then(function (snap) {
+        var old = snap.exists && snap.data().packages && typeof snap.data().packages === "object" ? snap.data().packages : {};
+        if (old._prices && typeof old._prices === "object") packages._prices = old._prices;
+        return ref.set({ phone: phone, whatsapp: wa, packages: packages, updatedAt: AJ.now(), updatedBy: me.uid });
+      })
         .then(function () { msg.className = "msg ok"; msg.textContent = "সেটিংস সংরক্ষণ হয়েছে। মূল পেজ নতুন করে খুললে দেখা যাবে।"; })
         .catch(function (err) { msg.textContent = AJ.errText(err); }).then(function () { btn.disabled = false; });
     });
