@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css?v=7">
+<link rel="stylesheet" href="css/panel.css?v=1">
 </head>
 <body>
 <header class="app-bar">
@@ -25,26 +26,27 @@
 </header>
 <div class="loading" id="loading">লোড হচ্ছে…</div>
 <div id="app" class="hidden">
-<nav class="tabs" id="tabs" aria-label="নার্স মেনু">
-  <button class="tab active" type="button" data-tab="patients">আমার রোগী</button>
-  <button class="tab" type="button" data-tab="duty">আমার ডিউটি</button>
-  <button class="tab" type="button" data-tab="records">আমার সেবার রেকর্ড</button>
-  <button class="tab" type="button" data-tab="profile">আমার প্রোফাইল / সিভি</button>
+<nav class="tabs ptabs" id="tabs" aria-label="নার্স মেনু">
+  <button class="tab active" type="button" data-tab="patients" data-icon="heart" data-short="রোগী">আমার রোগী</button>
+  <button class="tab" type="button" data-tab="duty" data-icon="cal" data-short="ডিউটি">আমার ডিউটি</button>
+  <button class="tab" type="button" data-tab="records" data-icon="list" data-short="রেকর্ড">আমার সেবার রেকর্ড</button>
+  <button class="tab" type="button" data-tab="calls" data-icon="video" data-short="কল">ভিডিও কল ও টিকিট</button>
+  <button class="tab" type="button" data-tab="profile" data-icon="card" data-short="প্রোফাইল">আমার প্রোফাইল / সিভি</button>
 </nav>
 <main class="container">
-  <section id="tab-patients">
+  <section id="tab-patients" data-sec="patients">
     <div class="sec-title"><h2>আমার রোগী</h2></div>
     <div class="info-box">যে রোগীর দায়িত্ব আপনাকে দেওয়া হয়েছে, শুধু তাঁদেরই এখানে দেখাবে। রোগীর নামে চাপ দিয়ে ভিজিটের তথ্য লিখুন।</div>
     <div class="list" id="patientList"><div class="loading">লোড হচ্ছে…</div></div>
   </section>
 
-  <section id="tab-duty" class="hidden">
+  <section id="tab-duty" data-sec="duty">
     <div class="sec-title"><h2>আমার ডিউটি</h2></div>
     <div class="info-box">অ্যাডমিন যে ডিউটি দিয়েছেন তার তালিকা। শুধু আপনার নিজের ডিউটি এখানে দেখায়।</div>
     <div class="list" id="dutyList"><div class="empty">এই ট্যাব খুললে তালিকা লোড হবে।</div></div>
   </section>
 
-  <section id="tab-records" class="hidden">
+  <section id="tab-records" data-sec="records">
     <div class="sec-title">
       <h2>আমার সেবার রেকর্ড</h2>
       <button class="btn btn-soft btn-sm" type="button" id="recordsReload">আবার লোড করুন</button>
@@ -53,7 +55,12 @@
     <div class="list" id="recordList"><div class="empty">এই ট্যাব খুললে রেকর্ড লোড হবে।</div></div>
   </section>
 
-  <section id="tab-profile" class="hidden">
+  <section id="tab-calls" data-sec="calls" class="p-first">
+    <div class="sec-title"><h2>ভিডিও কল ও টিকিট</h2></div>
+    <div class="info-box">অফিসের সাথে ভিডিও কল ও সময় ঠিক করা কলের টিকিট এখানে। রোগীর পরিবারের সাথে কল করতে "আমার রোগী" থেকে রোগীর নামে চাপ দিন। কল এলে যে ভাগই খোলা থাকুক, পর্দায় দেখাবে।</div>
+  </section>
+
+  <section id="tab-profile" data-sec="profile">
     <div class="sec-title"><h2>আমার প্রোফাইল / সিভি</h2></div>
     <div id="profileMount"></div>
   </section>
@@ -70,9 +77,10 @@
 <script src="js/extra.js?v=3"></script>
 <script src="js/chart.js?v=1"></script>
 <script src="js/loc.js?v=1"></script>
+<script src="js/panel.js?v=1"></script>
 <script src="js/call.js?v=2"></script>
-<script src="js/tix.js?v=1"></script>
+<script src="js/tix.js?v=2"></script>
 <script src="js/push.js?v=1"></script>
-<script src="js/nurse.js?v=5"></script>
+<script src="js/nurse.js?v=6"></script>
 </body>
 </html>

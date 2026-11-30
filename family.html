@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css?v=7">
+<link rel="stylesheet" href="css/panel.css?v=1">
 </head>
 <body>
 <header class="app-bar">
@@ -25,11 +26,42 @@
 </header>
 <div class="loading" id="loading">লোড হচ্ছে…</div>
 <div id="app" class="hidden">
+<nav class="tabs ptabs" id="tabs" aria-label="পরিবারের মেনু">
+  <button class="tab active" type="button" data-tab="info" data-icon="user" data-short="তথ্য">রোগীর তথ্য</button>
+  <button class="tab" type="button" data-tab="visits" data-icon="list" data-short="রেকর্ড">সেবার রেকর্ড</button>
+  <button class="tab" type="button" data-tab="meds" data-icon="pill" data-short="ওষুধ">ওষুধ ও রিপোর্ট</button>
+  <button class="tab" type="button" data-tab="bill" data-icon="wallet" data-short="বিল">বিল ও পেমেন্ট</button>
+  <button class="tab" type="button" data-tab="calls" data-icon="video" data-short="কল">ভিডিও কল ও টিকিট</button>
+  <button class="tab" type="button" data-tab="feedback" data-icon="star" data-short="মতামত">মতামত</button>
+</nav>
 <main class="container">
-  <div class="sec-title"><h2>রোগীর তথ্য ও সেবার ইতিহাস</h2></div>
+  <section id="sec-info" data-sec="info">
+    <div class="sec-title"><h2>রোগীর তথ্য</h2></div>
+    <div id="content"><div class="loading">লোড হচ্ছে…</div></div>
+  </section>
+  <section id="sec-visits" data-sec="visits">
+    <div class="sec-title"><h2>সেবার রেকর্ড</h2></div>
+    <div id="secVisits"><div class="loading">লোড হচ্ছে…</div></div>
+  </section>
+  <section id="sec-meds" data-sec="meds">
+    <div class="sec-title"><h2>ওষুধ ও রিপোর্ট</h2></div>
+    <div id="secMeds"><div class="loading">লোড হচ্ছে…</div></div>
+  </section>
+  <section id="sec-bill" data-sec="bill">
+    <div class="sec-title"><h2>বিল ও পেমেন্ট</h2></div>
   <div class="warn-box" id="payNotice">সব বুকিং ও পেমেন্ট শুধু অফিসের নম্বরে (<a href="tel:01772846012">01772846012</a>) করুন। রিসিট ছাড়া কাউকে টাকা দেবেন না।</div>
-  <div id="content"><div class="loading">লোড হচ্ছে…</div></div>
-  <p class="center small muted" style="margin-top:20px">রোগীর অবস্থা হঠাৎ গুরুতর হলে অবিলম্বে নিকটস্থ হাসপাতালে যোগাযোগ করুন। যেকোনো প্রশ্নে কল করুন: <a href="tel:01772846012">01772846012</a></p>
+    <div id="secBill" style="margin-top:12px"><div class="loading">লোড হচ্ছে…</div></div>
+  </section>
+  <section id="sec-calls" data-sec="calls" class="p-first">
+    <div class="sec-title"><h2>ভিডিও কল ও টিকিট</h2></div>
+    <div class="info-box">নার্স বা অফিসের সাথে ভিডিও কল ও সময় ঠিক করা কলের টিকিট এখানে। কল এলে যে ভাগই খোলা থাকুক, পর্দায় দেখাবে।</div>
+    <div id="secCalls"><div class="loading">লোড হচ্ছে…</div></div>
+  </section>
+  <section id="sec-feedback" data-sec="feedback">
+    <div class="sec-title"><h2>মতামত</h2></div>
+    <div id="secFeedback"><div class="loading">লোড হচ্ছে…</div></div>
+  </section>
+  <p class="center small muted" data-sec="all" style="margin-top:20px">রোগীর অবস্থা হঠাৎ গুরুতর হলে অবিলম্বে নিকটস্থ হাসপাতালে যোগাযোগ করুন। যেকোনো প্রশ্নে কল করুন: <a href="tel:01772846012">01772846012</a></p>
 </main>
 </div>
 <noscript><div class="setup"><div class="warn-box">এই পেজটি চালাতে ব্রাউজারে জাভাস্ক্রিপ্ট চালু থাকতে হবে।</div></div></noscript>
@@ -44,9 +76,10 @@
 <script src="js/chart.js?v=1"></script>
 <script src="js/loc.js?v=1"></script>
 <script src="js/pay.js?v=1"></script>
+<script src="js/panel.js?v=1"></script>
 <script src="js/call.js?v=2"></script>
-<script src="js/tix.js?v=1"></script>
+<script src="js/tix.js?v=2"></script>
 <script src="js/push.js?v=1"></script>
-<script src="js/family.js?v=5"></script>
+<script src="js/family.js?v=6"></script>
 </body>
 </html>
