@@ -36,6 +36,7 @@
   <button class="tab" type="button" data-tab="users">ব্যবহারকারী <span class="count" id="pendingCount"></span></button>
   <button class="tab" type="button" data-tab="tips">স্বাস্থ্য টিপস</button>
   <button class="tab" type="button" data-tab="notice">নোটিশ ও সেটিংস</button>
+  <button class="tab" type="button" data-tab="prices">মূল্য তালিকা</button>
   <button class="tab" type="button" data-tab="home">হোম পেজ</button>
   <button class="tab" type="button" data-tab="chat">প্রশ্নোত্তর সহকারী</button>
   <button class="tab" type="button" data-tab="logs">কার্যক্রমের খাতা</button>
@@ -215,6 +216,17 @@
       <div class="info-box">বার্তাটি শুধু সেই ফোনগুলোতে পৌঁছায় যেখানে নতুন অ্যাপটি বসানো আছে এবং নোটিফিকেশনের অনুমতি দেওয়া আছে। ওয়েবসাইট ব্রাউজারে খুললে বা পুরনো অ্যাপে এটি আসে না। রোগীর নাম বা ব্যক্তিগত তথ্য নোটিফিকেশনে লিখবেন না।</div>
     </div>
   </section>
+  <section id="tab-prices" class="hidden">
+    <div class="sec-title"><h2>মূল্য তালিকা</h2></div>
+    <div class="info-box">মূল পেজের "সেবা ও মূল্য তালিকা"-র প্রতিটি সেবার নাম ও দাম এখান থেকে বদলানো যায়। কোনো সেবা না দেখাতে চাইলে "সাইটে দেখান" থেকে টিক তুলে দিন। বুকিংয়েও বদলানো নাম ও দাম যাবে।</div>
+    <style>.pr-ed-block{margin:18px 0 4px;font-size:1.1rem}.pr-ed-card{display:grid;gap:14px}.pr-ed-card h4{margin:0;font-size:1.02rem}.pr-ed-row{border-top:1px dashed #d9d5ea;padding-top:10px}.pr-ed-row legend{font-weight:700;font-size:.9rem;padding:0}#prResetBtn{margin-top:8px}</style>
+    <form class="f" id="priceForm">
+      <div id="prList" class="f"></div>
+      <button class="btn btn-main btn-block" type="submit" id="priceBtn" disabled>মূল্য তালিকা সংরক্ষণ করুন</button>
+      <button class="btn btn-block" type="button" id="prResetBtn" disabled>শুরুর নাম ও দাম ফিরিয়ে আনুন</button>
+      <p class="msg" id="priceMsg"></p>
+    </form>
+  </section>
   <section id="tab-home" class="hidden">
     <div class="sec-title"><h2>হোম পেজ</h2></div>
     <div class="info-box">মূল পেজের "হোম" ভাগের লেখাগুলো এখান থেকে বদলানো যায়। যে অংশ বন্ধ বা যার লেখা খালি, সেটি মূল পেজে দেখায় না। ("আপনার কী দরকার?" অংশটি সবসময় দেখায়, এর লেখা প্যাকেজ থেকেই আসে।)</div>
@@ -294,10 +306,11 @@
 <script src="js/chart.js?v=1"></script>
 <script src="js/loc.js?v=1"></script>
 <script src="js/admin.js?v=10"></script>
-<script src="js/admin2.js?v=2"></script>
+<script src="js/admin2.js?v=3"></script>
 <script src="js/admin3.js?v=1"></script>
 <script src="js/admin4.js?v=3"></script>
 <script src="js/admin5.js?v=2"></script>
+<script src="js/admin6.js?v=1"></script>
 <script src="js/pay.js?v=1"></script>
 <script src="js/call.js?v=2"></script>
 <script src="js/tix.js?v=1"></script>

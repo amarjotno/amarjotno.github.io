@@ -715,12 +715,48 @@
   }
   @media print { .hero-photo { display:none; } }
 </style>
+<style id="priceStyle">
+  /* সেবা ও মূল্য তালিকা: নতুন চেহারার গোল কোনার সাদা কার্ড */
+  .pr-sec { padding:70px 0; }
+  .pr-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; align-items:start; max-width:980px; margin:0 auto; }
+  .pr-card { position:relative; background:#fff; border-radius:var(--r,26px); padding:20px 20px 12px; box-shadow:0 10px 26px rgba(31,29,58,.08);
+    border-top:5px solid var(--c,#ff5c8a); overflow-wrap:anywhere; min-width:0; }
+  .pr-card h3 { font-family:"Baloo Da 2",sans-serif; font-size:1.22rem; font-weight:800; margin:0 0 8px; color:#1f1d3a; line-height:1.3;
+    display:flex; align-items:center; gap:10px; }
+  .pr-no { flex:0 0 auto; width:30px; height:30px; border-radius:50%; background:var(--c,#ff5c8a); color:#fff; display:grid; place-items:center;
+    font-size:1rem; line-height:1; }
+  .pr-sub { margin:12px 0 2px; font-weight:700; font-size:.9rem; color:#5d5b7a; }
+  .pr-note { margin:6px 0 4px; font-size:.9rem; color:#5d5b7a; }
+  .pr-row { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:10px; padding:10px 0; border-top:1px dashed #ece8f6; }
+  .pr-card h3 + .pr-row, .pr-sub + .pr-row, .pr-note + .pr-row { border-top:0; }
+  .pr-name { font-weight:600; color:#1f1d3a; font-size:.98rem; line-height:1.4; min-width:0; }
+  .pr-price { font-family:"Baloo Da 2",sans-serif; font-weight:800; font-size:1.08rem; color:#1f1d3a; white-space:nowrap; text-align:right; }
+  .pr-price.pr-txt { font-family:inherit; font-weight:600; font-size:.88rem; color:#5d5b7a; white-space:normal; max-width:120px; }
+  .pr-book { display:inline-flex; align-items:center; justify-content:center; min-height:38px; padding:6px 14px; border-radius:99px; text-decoration:none;
+    background:linear-gradient(135deg,#ff5c8a,#ff9f1c); color:#fff; font-weight:700; font-size:.86rem; white-space:nowrap; box-shadow:0 6px 14px rgba(255,92,138,.25); }
+  .pr-book:focus-visible { outline:3px solid #1f1d3a; outline-offset:2px; }
+  .pr-rx { margin:10px 0 8px; padding:10px 12px; border-radius:14px; background:#fff7e6; border:1px solid #ffe2a8; color:#6b4a00; font-size:.84rem; line-height:1.6; }
+  .pr-rx a { color:#b45309; font-weight:700; }
+  .pr-block { font-family:"Baloo Da 2",sans-serif; font-size:1.45rem; font-weight:800; color:#1f1d3a; text-align:center; margin:34px 0 16px; }
+  .pr-list { margin:4px 0 8px; padding:0 0 0 20px; color:#3a3856; font-size:.93rem; line-height:1.7; }
+  .pr-list + .pr-row { border-top:0; }
+  .pr-foot { max-width:980px; margin:22px auto 0; padding:12px 16px; border-radius:16px; background:#fff; box-shadow:0 6px 18px rgba(31,29,58,.06); text-align:center; font-weight:700; color:#1f1d3a; font-size:.95rem; line-height:1.6; }
+  .pr-single-hide { display:none !important; }
+  .pr-row[hidden], .pr-card[hidden], .pr-sub[hidden], .pr-block[hidden] { display:none !important; }
+  .pr-row.pr-nobook { grid-template-columns:minmax(0,1fr) auto; }
+  .pr-note + .pr-row { border-top:0; }
+  .pr-row + .pr-note { margin-top:0; }
+  @media (max-width: 960px) { .pr-sec { padding:34px 0; } }
+  @media (max-width: 760px) { .pr-grid { grid-template-columns:1fr; gap:14px; } .pr-card { padding:18px 16px 10px; } }
+  @media (max-width: 760px) { .pr-row.pr-long { grid-template-columns:minmax(0,1fr) auto; } .pr-row.pr-long .pr-name { grid-column:1 / -1; } .pr-row.pr-long .pr-price { text-align:left; max-width:none; } }
+  @media (max-width: 350px) { .pr-row { gap:7px; } .pr-book { padding:6px 10px; font-size:.82rem; } .pr-price { font-size:1rem; } .pr-name { font-size:.94rem; } }
+</style>
 </head>
 <body>
 <script id="viewBoot">
 /* পাতা আঁকার আগেই ঠিক ভাগটি বেছে নেয়, যাতে পুরো লম্বা পাতা এক ঝলকও না দেখায়। পুরো রাউটার নিচে (viewScript)। */
 (function () {
-  var MAP = { home: "home", top: "home", need: "home", seba: "seba", packages: "seba", services: "seba", gallery: "seba",
+  var MAP = { home: "home", top: "home", need: "home", seba: "seba", packages: "seba", prices: "seba", services: "seba", gallery: "seba",
     booking: "booking", trackbox: "booking", team: "team", why: "team",
     login: "login", logins: "login", signin: "login", account: "login",
     more: "more", faq: "more", tips: "more", notice: "more", contact: "more" };
@@ -1378,6 +1414,160 @@
   </div>
 </section>
 
+<!-- সেবা ও মূল্য তালিকা (একক সেবা; মালিকের দেওয়া দাম, ৩০ নভেম্বর ২০২৬) -->
+<section id="prices" class="pr-sec" data-view="seba">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow">মূল্য তালিকা</span>
+      <h2>সেবা ও মূল্য তালিকা</h2>
+    </div>
+    <div class="pr-grid">
+      <article class="pr-card reveal" style="--c:#ff5c8a">
+        <h3><span class="pr-no">১</span>আমার সেবা (ইনজেকশন সার্ভিস)</h3>
+        <p class="pr-sub">৭ দিনের প্যাকেজ</p>
+        <div class="pr-row" data-pid="s1" data-pre="ইনজেকশন ৭ দিন, "><span class="pr-name">দিনে ২ বেলা</span><strong class="pr-price">৳৩,০০০</strong><a class="pr-book" href="#booking" data-svc="ইনজেকশন ৭ দিন, দিনে ২ বেলা (৳৩,০০০)">বুক করুন</a></div>
+        <div class="pr-row" data-pid="s2" data-pre="ইনজেকশন ৭ দিন, "><span class="pr-name">দিনে ১ বেলা</span><strong class="pr-price">৳১,৫০০</strong><a class="pr-book" href="#booking" data-svc="ইনজেকশন ৭ দিন, দিনে ১ বেলা (৳১,৫০০)">বুক করুন</a></div>
+        <p class="pr-sub">৩ দিনের প্যাকেজ</p>
+        <div class="pr-row" data-pid="s3" data-pre="ইনজেকশন ৩ দিন, "><span class="pr-name">দিনে ২ বেলা</span><strong class="pr-price">৳১,২০০</strong><a class="pr-book" href="#booking" data-svc="ইনজেকশন ৩ দিন, দিনে ২ বেলা (৳১,২০০)">বুক করুন</a></div>
+        <div class="pr-row" data-pid="s4" data-pre="ইনজেকশন ৩ দিন, "><span class="pr-name">দিনে ১ বেলা</span><strong class="pr-price">৳৬০০</strong><a class="pr-book" href="#booking" data-svc="ইনজেকশন ৩ দিন, দিনে ১ বেলা (৳৬০০)">বুক করুন</a></div>
+        <p class="pr-sub">সিঙ্গেল ডোজ প্যাকেজ</p>
+        <div class="pr-row" data-pid="s5" data-pre="ইনজেকশন সিঙ্গেল ডোজ, "><span class="pr-name">দিনে ১ বেলা</span><strong class="pr-price">৳২০০</strong><a class="pr-book" href="#booking" data-svc="ইনজেকশন সিঙ্গেল ডোজ, দিনে ১ বেলা (৳২০০)">বুক করুন</a></div>
+        <p class="pr-rx">আমাদের নীতিমালা অনুযায়ী, বিএমডিসি (বাংলাদেশ মেডিকেল ও ডেন্টাল কাউন্সিল) নিবন্ধিত রেজিস্টার্ড চিকিৎসকের বৈধ ও লিখিত প্রেসক্রিপশন ব্যতীত কোনো প্রকার ইনজেকশন (injection) পুশ করা বা ঔষধ (Medicine) প্রদান করা সম্পূর্ণ নিষিদ্ধ। <a href="#notice">পুরো বিজ্ঞপ্তি পড়ুন</a></p>
+      </article>
+      <article class="pr-card reveal" style="--c:#8b5cf6">
+        <h3><span class="pr-no">২</span>আমার সেবা স্পেশাল প্যাক</h3>
+        <div class="pr-row pr-long" data-pid="s6" data-pre=""><span class="pr-name">IV ক্যানুলা ফিটিং ও সিঙ্গেল ইনজেকশন</span><strong class="pr-price">৳৩০০</strong><a class="pr-book" href="#booking" data-svc="IV ক্যানুলা ফিটিং ও সিঙ্গেল ইনজেকশন (৳৩০০)">বুক করুন</a></div>
+        <div class="pr-row pr-long" data-pid="s7" data-pre=""><span class="pr-name">সিঙ্গেল ক্যানুলা</span><strong class="pr-price">৳১৫০</strong><a class="pr-book" href="#booking" data-svc="সিঙ্গেল ক্যানুলা (৳১৫০)">বুক করুন</a></div>
+        <div class="pr-row" data-pid="s8" data-pre=""><span class="pr-name">বেবি ক্যানুলা</span><strong class="pr-price">৳৩০০</strong><a class="pr-book" href="#booking" data-svc="বেবি ক্যানুলা (৳৩০০)">বুক করুন</a></div>
+        <p class="pr-rx">আমাদের নীতিমালা অনুযায়ী, বিএমডিসি (বাংলাদেশ মেডিকেল ও ডেন্টাল কাউন্সিল) নিবন্ধিত রেজিস্টার্ড চিকিৎসকের বৈধ ও লিখিত প্রেসক্রিপশন ব্যতীত কোনো প্রকার ইনজেকশন (injection) পুশ করা বা ঔষধ (Medicine) প্রদান করা সম্পূর্ণ নিষিদ্ধ। <a href="#notice">পুরো বিজ্ঞপ্তি পড়ুন</a></p>
+      </article>
+      <article class="pr-card reveal" style="--c:#14b8a6">
+        <h3><span class="pr-no">৩</span>স্যাম্পল কালেকশন (হোম)</h3>
+        <div class="pr-row pr-long" data-pid="s9" data-pre="স্যাম্পল কালেকশন, "><span class="pr-name">নওগাঁ সদরের ভিতর (৫ কিমি)</span><strong class="pr-price">৳২০০</strong><a class="pr-book" href="#booking" data-svc="স্যাম্পল কালেকশন, নওগাঁ সদরের ভিতর (৫ কিমি) (৳২০০)">বুক করুন</a></div>
+        <div class="pr-row pr-long" data-pid="s10" data-pre="স্যাম্পল কালেকশন, "><span class="pr-name">নওগাঁ সদরের বাইরে</span><strong class="pr-price pr-txt">দূরত্ব অনুসারে</strong><a class="pr-book" href="#booking" data-svc="স্যাম্পল কালেকশন, নওগাঁ সদরের বাইরে">বুক করুন</a></div>
+      </article>
+      <article class="pr-card reveal" style="--c:#3b82f6">
+        <h3><span class="pr-no">৪</span>ক্যাথেটার সার্ভিস</h3>
+        <p class="pr-note">ক্যাথেটার পরানো বা খোলা, একই দাম</p>
+        <div class="pr-row pr-long" data-pid="s11" data-pre="ক্যাথেটার, "><span class="pr-name">নওগাঁ সদরের ভিতর</span><strong class="pr-price">৳১,০০০</strong><a class="pr-book" href="#booking" data-svc="ক্যাথেটার, নওগাঁ সদরের ভিতর (৳১,০০০)">বুক করুন</a></div>
+        <div class="pr-row pr-long" data-pid="s12" data-pre="ক্যাথেটার, "><span class="pr-name">নওগাঁ সদরের বাইরে</span><strong class="pr-price">৳১,৫০০</strong><a class="pr-book" href="#booking" data-svc="ক্যাথেটার, নওগাঁ সদরের বাইরে (৳১,৫০০)">বুক করুন</a></div>
+        <p class="pr-note">দূরত্ব অনুসারে দাম কম-বেশি হতে পারে</p>
+      </article>
+      <article class="pr-card reveal" style="--c:#0ea5e9">
+        <h3>ড্রেসিং সার্ভিস</h3>
+        <div class="pr-row" data-pid="s13" data-pre=""><span class="pr-name">ড্রেসিং</span><strong class="pr-price pr-txt">রোগীর অবস্থা বিবেচনা করে</strong><a class="pr-book" href="#booking" data-svc="ড্রেসিং">বুক করুন</a></div>
+      </article>
+      <article class="pr-card reveal" style="--c:#22c55e">
+        <h3>সেলাই কাটা</h3>
+        <div class="pr-row" data-pid="s14" data-pre="সেলাই কাটা, "><span class="pr-name">মহিলা</span><strong class="pr-price">৳৬০০</strong><a class="pr-book" href="#booking" data-svc="সেলাই কাটা, মহিলা (৳৬০০)">বুক করুন</a></div>
+        <div class="pr-row" data-pid="s15" data-pre="সেলাই কাটা, "><span class="pr-name">পুরুষ</span><strong class="pr-price">৳৫০০</strong><a class="pr-book" href="#booking" data-svc="সেলাই কাটা, পুরুষ (৳৫০০)">বুক করুন</a></div>
+      </article>
+      <article class="pr-card reveal" style="--c:#ff9f1c">
+        <h3>স্ট্যাপলার রিমুভ</h3>
+        <div class="pr-row" data-pid="s16" data-pre="স্ট্যাপলার রিমুভ, "><span class="pr-name">মহিলা</span><strong class="pr-price">৳১,০০০</strong><a class="pr-book" href="#booking" data-svc="স্ট্যাপলার রিমুভ, মহিলা (৳১,০০০)">বুক করুন</a></div>
+        <div class="pr-row" data-pid="s17" data-pre="স্ট্যাপলার রিমুভ, "><span class="pr-name">পুরুষ</span><strong class="pr-price">৳৫০০</strong><a class="pr-book" href="#booking" data-svc="স্ট্যাপলার রিমুভ, পুরুষ (৳৫০০)">বুক করুন</a></div>
+      </article>
+      <article class="pr-card reveal" style="--c:#f43f5e">
+        <h3>NG টিউব</h3>
+        <p class="pr-note">অ্যানেস্থেসিয়া ডাক্তারের মাধ্যমে</p>
+        <div class="pr-row" data-pid="s18" data-pre=""><span class="pr-name">NG টিউব</span><strong class="pr-price">৳৩,০০০</strong><a class="pr-book" href="#booking" data-svc="NG টিউব (৳৩,০০০)">বুক করুন</a></div>
+      </article>
+    </div>
+    <h3 class="pr-block reveal" id="weekly">সাপ্তাহিক প্যাকেজ (৭ দিন)</h3>
+    <div class="pr-grid">
+      <article class="pr-card pr-week reveal" style="--c:#3b82f6">
+        <h3><span class="pr-no">১</span>আমার যত্ন – সাপ্তাহিক বেড কেয়ার</h3>
+        <ul class="pr-list"><li>শরীর ও বিছানা পরিচর্যা</li><li>পজিশন পরিবর্তন ও বেডসোর প্রতিরোধ</li><li>খাবার ও পানি গ্রহণে সহায়তা</li></ul>
+        <div class="pr-row" data-pid="w1" data-pre="সাপ্তাহিক বেড কেয়ার, "><span class="pr-name">৬ ঘণ্টা</span><strong class="pr-price">৳৩,৫০০</strong><a class="pr-book" href="#booking" data-svc="সাপ্তাহিক বেড কেয়ার, ৬ ঘণ্টা (৳৩,৫০০)">বুক করুন</a></div>
+        <div class="pr-row" data-pid="w2" data-pre="সাপ্তাহিক বেড কেয়ার, "><span class="pr-name">১২ ঘণ্টা</span><strong class="pr-price">৳৫,৫০০</strong><a class="pr-book" href="#booking" data-svc="সাপ্তাহিক বেড কেয়ার, ১২ ঘণ্টা (৳৫,৫০০)">বুক করুন</a></div>
+        <div class="pr-row" data-pid="w3" data-pre="সাপ্তাহিক বেড কেয়ার, "><span class="pr-name">২৪ ঘণ্টা</span><strong class="pr-price">৳৯,৫০০</strong><a class="pr-book" href="#booking" data-svc="সাপ্তাহিক বেড কেয়ার, ২৪ ঘণ্টা (৳৯,৫০০)">বুক করুন</a></div>
+      </article>
+      <article class="pr-card pr-week reveal" style="--c:#22c55e">
+        <h3><span class="pr-no">২</span>আমার যত্ন – সাপ্তাহিক মেডিসিন কেয়ার</h3>
+        <ul class="pr-list"><li>ওষুধের সময়সূচি ও রেকর্ড</li><li>দৈনিক রক্তচাপ ও শরীরের অবস্থা দেখা</li><li>পার্শ্বপ্রতিক্রিয়ার পর্যবেক্ষণ</li></ul>
+        <div class="pr-row" data-pid="w4" data-pre="সাপ্তাহিক মেডিসিন কেয়ার, "><span class="pr-name">৬ ঘণ্টা</span><strong class="pr-price">৳৩,৫০০</strong><a class="pr-book" href="#booking" data-svc="সাপ্তাহিক মেডিসিন কেয়ার, ৬ ঘণ্টা (৳৩,৫০০)">বুক করুন</a></div>
+        <div class="pr-row" data-pid="w5" data-pre="সাপ্তাহিক মেডিসিন কেয়ার, "><span class="pr-name">১২ ঘণ্টা</span><strong class="pr-price">৳৫,৫০০</strong><a class="pr-book" href="#booking" data-svc="সাপ্তাহিক মেডিসিন কেয়ার, ১২ ঘণ্টা (৳৫,৫০০)">বুক করুন</a></div>
+        <div class="pr-row" data-pid="w6" data-pre="সাপ্তাহিক মেডিসিন কেয়ার, "><span class="pr-name">২৪ ঘণ্টা</span><strong class="pr-price">৳৯,৫০০</strong><a class="pr-book" href="#booking" data-svc="সাপ্তাহিক মেডিসিন কেয়ার, ২৪ ঘণ্টা (৳৯,৫০০)">বুক করুন</a></div>
+        <p class="pr-rx">আমাদের নীতিমালা অনুযায়ী, বিএমডিসি (বাংলাদেশ মেডিকেল ও ডেন্টাল কাউন্সিল) নিবন্ধিত রেজিস্টার্ড চিকিৎসকের বৈধ ও লিখিত প্রেসক্রিপশন ব্যতীত কোনো প্রকার ইনজেকশন (injection) পুশ করা বা ঔষধ (Medicine) প্রদান করা সম্পূর্ণ নিষিদ্ধ। <a href="#notice">পুরো বিজ্ঞপ্তি পড়ুন</a></p>
+      </article>
+      <article class="pr-card pr-week reveal" style="--c:#8b5cf6">
+        <h3><span class="pr-no">৩</span>আমার যত্ন – সাপ্তাহিক হাইজিন কেয়ার</h3>
+        <ul class="pr-list"><li>গোসল, মুখ ও দাঁত পরিষ্কার</li><li>পোশাক ও বিছানার পরিচ্ছন্নতা</li><li>চুল, নখ ও ত্বকের নিয়মিত যত্ন</li></ul>
+        <div class="pr-row" data-pid="w7" data-pre="সাপ্তাহিক হাইজিন কেয়ার, "><span class="pr-name">৬ ঘণ্টা</span><strong class="pr-price">৳৩,৫০০</strong><a class="pr-book" href="#booking" data-svc="সাপ্তাহিক হাইজিন কেয়ার, ৬ ঘণ্টা (৳৩,৫০০)">বুক করুন</a></div>
+        <div class="pr-row" data-pid="w8" data-pre="সাপ্তাহিক হাইজিন কেয়ার, "><span class="pr-name">১২ ঘণ্টা</span><strong class="pr-price">৳৫,৫০০</strong><a class="pr-book" href="#booking" data-svc="সাপ্তাহিক হাইজিন কেয়ার, ১২ ঘণ্টা (৳৫,৫০০)">বুক করুন</a></div>
+        <div class="pr-row" data-pid="w9" data-pre="সাপ্তাহিক হাইজিন কেয়ার, "><span class="pr-name">২৪ ঘণ্টা</span><strong class="pr-price">৳৯,৫০০</strong><a class="pr-book" href="#booking" data-svc="সাপ্তাহিক হাইজিন কেয়ার, ২৪ ঘণ্টা (৳৯,৫০০)">বুক করুন</a></div>
+      </article>
+      <article class="pr-card pr-week reveal" style="--c:#ff5c8a">
+        <h3><span class="pr-no">৪</span>আমার যত্ন – সাপ্তাহিক ফুল কেয়ার</h3>
+        <ul class="pr-list"><li>শরীর ও বিছানা পরিচর্যা</li><li>পজিশন পরিবর্তন ও বেডসোর প্রতিরোধ</li><li>খাবার ও পানি গ্রহণে সহায়তা</li><li>ওষুধের সময়সূচি ও রেকর্ড</li><li>দৈনিক রক্তচাপ ও শরীরের অবস্থা দেখা</li><li>পার্শ্বপ্রতিক্রিয়ার পর্যবেক্ষণ</li><li>গোসল, মুখ ও দাঁত পরিষ্কার</li><li>পোশাক ও বিছানার পরিচ্ছন্নতা</li><li>চুল, নখ ও ত্বকের নিয়মিত যত্ন</li></ul>
+        <div class="pr-row" data-pid="w10" data-pre="সাপ্তাহিক ফুল কেয়ার, "><span class="pr-name">৬ ঘণ্টা</span><strong class="pr-price">৳৪,৫০০</strong><a class="pr-book" href="#booking" data-svc="সাপ্তাহিক ফুল কেয়ার, ৬ ঘণ্টা (৳৪,৫০০)">বুক করুন</a></div>
+        <div class="pr-row" data-pid="w11" data-pre="সাপ্তাহিক ফুল কেয়ার, "><span class="pr-name">১২ ঘণ্টা</span><strong class="pr-price">৳৬,৫০০</strong><a class="pr-book" href="#booking" data-svc="সাপ্তাহিক ফুল কেয়ার, ১২ ঘণ্টা (৳৬,৫০০)">বুক করুন</a></div>
+        <div class="pr-row" data-pid="w12" data-pre="সাপ্তাহিক ফুল কেয়ার, "><span class="pr-name">২৪ ঘণ্টা</span><strong class="pr-price">৳১০,৫০০</strong><a class="pr-book" href="#booking" data-svc="সাপ্তাহিক ফুল কেয়ার, ২৪ ঘণ্টা (৳১০,৫০০)">বুক করুন</a></div>
+        <p class="pr-rx">আমাদের নীতিমালা অনুযায়ী, বিএমডিসি (বাংলাদেশ মেডিকেল ও ডেন্টাল কাউন্সিল) নিবন্ধিত রেজিস্টার্ড চিকিৎসকের বৈধ ও লিখিত প্রেসক্রিপশন ব্যতীত কোনো প্রকার ইনজেকশন (injection) পুশ করা বা ঔষধ (Medicine) প্রদান করা সম্পূর্ণ নিষিদ্ধ। <a href="#notice">পুরো বিজ্ঞপ্তি পড়ুন</a></p>
+      </article>
+    </div>
+    <h3 class="pr-block reveal" id="special">বিশেষ প্যাকেজ</h3>
+    <div class="pr-grid">
+      <article class="pr-card pr-spec reveal" style="--c:#22c55e">
+        <h3>সেরে ওঠা প্যাক</h3>
+        <p class="pr-note">অপারেশনের পর ৭ দিন, দিনে একবার ড্রেসিং ও ওষুধ, সেলাই কাটাসহ</p>
+        <div class="pr-row" data-pid="x1" data-pre="সেরে ওঠা প্যাক, "><span class="pr-name">৭ দিন</span><strong class="pr-price">৳৩,৫০০</strong><a class="pr-book" href="#booking" data-svc="সেরে ওঠা প্যাক, ৭ দিন (৳৩,৫০০)">বুক করুন</a></div>
+      </article>
+      <article class="pr-card pr-spec reveal" style="--c:#ff5c8a">
+        <h3>মা ও শিশু যত্ন</h3>
+        <p class="pr-note">ডেলিভারির পর মা ও নবজাতকের যত্ন</p>
+        <div class="pr-row" data-pid="x2" data-pre="মা ও শিশু যত্ন, "><span class="pr-name">৭ দিন, ১২ ঘণ্টা</span><strong class="pr-price">৳৬,০০০</strong><a class="pr-book" href="#booking" data-svc="মা ও শিশু যত্ন, ৭ দিন, ১২ ঘণ্টা (৳৬,০০০)">বুক করুন</a></div>
+      </article>
+      <article class="pr-card pr-spec reveal" style="--c:#8b5cf6">
+        <h3>সুগার কেয়ার</h3>
+        <p class="pr-note">৭ দিন, সুগার মাপা ও ইনসুলিন</p>
+        <div class="pr-row" data-pid="x3" data-pre="সুগার কেয়ার, ৭ দিন, "><span class="pr-name">১ বেলা</span><strong class="pr-price">৳১,৫০০</strong><a class="pr-book" href="#booking" data-svc="সুগার কেয়ার, ৭ দিন, ১ বেলা (৳১,৫০০)">বুক করুন</a></div>
+        <div class="pr-row" data-pid="x4" data-pre="সুগার কেয়ার, ৭ দিন, "><span class="pr-name">২ বেলা</span><strong class="pr-price">৳৩,০০০</strong><a class="pr-book" href="#booking" data-svc="সুগার কেয়ার, ৭ দিন, ২ বেলা (৳৩,০০০)">বুক করুন</a></div>
+        <p class="pr-rx">আমাদের নীতিমালা অনুযায়ী, বিএমডিসি (বাংলাদেশ মেডিকেল ও ডেন্টাল কাউন্সিল) নিবন্ধিত রেজিস্টার্ড চিকিৎসকের বৈধ ও লিখিত প্রেসক্রিপশন ব্যতীত কোনো প্রকার ইনজেকশন (injection) পুশ করা বা ঔষধ (Medicine) প্রদান করা সম্পূর্ণ নিষিদ্ধ। <a href="#notice">পুরো বিজ্ঞপ্তি পড়ুন</a></p>
+      </article>
+      <article class="pr-card pr-spec reveal" style="--c:#14b8a6">
+        <h3>হেলথ চেক</h3>
+        <p class="pr-note">বাসায় প্রেশার ও সুগার মাপা</p>
+        <div class="pr-row" data-pid="x5" data-pre="হেলথ চেক, "><span class="pr-name">প্রতিবার</span><strong class="pr-price">৳১৫০</strong><a class="pr-book" href="#booking" data-svc="হেলথ চেক, প্রতিবার (৳১৫০)">বুক করুন</a></div>
+        <div class="pr-row" data-pid="x6" data-pre="হেলথ চেক, "><span class="pr-name">মাসে ৪ বার</span><strong class="pr-price">৳৫০০</strong><a class="pr-book" href="#booking" data-svc="হেলথ চেক, মাসে ৪ বার (৳৫০০)">বুক করুন</a></div>
+      </article>
+      <article class="pr-card pr-spec reveal" style="--c:#3b82f6">
+        <h3>স্যালাইন সেবা</h3>
+        <p class="pr-note">ক্যানুলাসহ, শেষ না হওয়া পর্যন্ত থাকা</p>
+        <div class="pr-row" data-pid="x7" data-pre="স্যালাইন সেবা, "><span class="pr-name">প্রতি ব্যাগ</span><strong class="pr-price">৳৫০০</strong><a class="pr-book" href="#booking" data-svc="স্যালাইন সেবা, প্রতি ব্যাগ (৳৫০০)">বুক করুন</a></div>
+        <p class="pr-rx">আমাদের নীতিমালা অনুযায়ী, বিএমডিসি (বাংলাদেশ মেডিকেল ও ডেন্টাল কাউন্সিল) নিবন্ধিত রেজিস্টার্ড চিকিৎসকের বৈধ ও লিখিত প্রেসক্রিপশন ব্যতীত কোনো প্রকার ইনজেকশন (injection) পুশ করা বা ঔষধ (Medicine) প্রদান করা সম্পূর্ণ নিষিদ্ধ। <a href="#notice">পুরো বিজ্ঞপ্তি পড়ুন</a></p>
+      </article>
+      <article class="pr-card pr-spec reveal" style="--c:#0ea5e9">
+        <h3>শ্বাস সেবা</h3>
+        <p class="pr-note">নেবুলাইজার</p>
+        <div class="pr-row" data-pid="x8" data-pre="শ্বাস সেবা, "><span class="pr-name">প্রতিবার</span><strong class="pr-price">৳২০০</strong><a class="pr-book" href="#booking" data-svc="শ্বাস সেবা, প্রতিবার (৳২০০)">বুক করুন</a></div>
+      </article>
+      <article class="pr-card pr-spec reveal" style="--c:#ff9f1c">
+        <h3>পাশে আছি</h3>
+        <p class="pr-note">হাসপাতালে রোগীর সঙ্গী (প্রতিদিন)</p>
+        <div class="pr-row" data-pid="x9" data-pre="পাশে আছি, "><span class="pr-name">১২ ঘণ্টা</span><strong class="pr-price">৳৮০০</strong><a class="pr-book" href="#booking" data-svc="পাশে আছি, ১২ ঘণ্টা (৳৮০০)">বুক করুন</a></div>
+        <div class="pr-row" data-pid="x10" data-pre="পাশে আছি, "><span class="pr-name">২৪ ঘণ্টা</span><strong class="pr-price">৳১,৪০০</strong><a class="pr-book" href="#booking" data-svc="পাশে আছি, ২৪ ঘণ্টা (৳১,৪০০)">বুক করুন</a></div>
+      </article>
+      <article class="pr-card pr-spec reveal" style="--c:#f43f5e">
+        <h3>বাবা-মায়ের যত্ন</h3>
+        <p class="pr-note">বয়স্ক সেবা, মাসিক</p>
+        <div class="pr-row" data-pid="x11" data-pre="বাবা-মায়ের যত্ন, মাসিক, "><span class="pr-name">১২ ঘণ্টা</span><strong class="pr-price">৳২০,০০০</strong><a class="pr-book" href="#booking" data-svc="বাবা-মায়ের যত্ন, মাসিক, ১২ ঘণ্টা (৳২০,০০০)">বুক করুন</a></div>
+        <div class="pr-row" data-pid="x12" data-pre="বাবা-মায়ের যত্ন, মাসিক, "><span class="pr-name">২৪ ঘণ্টা</span><strong class="pr-price">৳৩৫,০০০</strong><a class="pr-book" href="#booking" data-svc="বাবা-মায়ের যত্ন, মাসিক, ২৪ ঘণ্টা (৳৩৫,০০০)">বুক করুন</a></div>
+      </article>
+      <article class="pr-card pr-spec reveal" style="--c:#14b8a6">
+        <h3>ডাক্তার সাথী</h3>
+        <p class="pr-note">নার্স রোগীকে বাসা থেকে ডাক্তারের কাছে নিয়ে যাবে ও পৌঁছে দেবে; সিরিয়াল ধরা, ডাক্তারকে রোগীর অবস্থা জানানো, ডাক্তারের পরামর্শ ও ওষুধের নিয়ম পরিবারকে লিখে জানানো</p>
+        <div class="pr-row pr-long" data-pid="x13" data-pre="ডাক্তার সাথী, "><span class="pr-name">সদরের ভিতর (৫ কিমি), ৩ ঘণ্টা পর্যন্ত</span><strong class="pr-price">৳৮০০</strong><a class="pr-book" href="#booking" data-svc="ডাক্তার সাথী, সদরের ভিতর (৫ কিমি), ৩ ঘণ্টা পর্যন্ত (৳৮০০)">বুক করুন</a></div>
+        <p class="pr-note">যাওয়া-আসার অটো ভাড়াসহ</p>
+        <div class="pr-row pr-nobook" data-pid="x14" data-pre="ডাক্তার সাথী, "><span class="pr-name">৩ ঘণ্টার বেশি হলে প্রতি ঘণ্টা</span><strong class="pr-price">৳১৫০</strong></div>
+        <div class="pr-row pr-long" data-pid="x15" data-pre="ডাক্তার সাথী, "><span class="pr-name">সদরের বাইরে</span><strong class="pr-price pr-txt">৳৮০০ + দূরত্ব অনুসারে ভাড়া</strong><a class="pr-book" href="#booking" data-svc="ডাক্তার সাথী, সদরের বাইরে (৳৮০০ + দূরত্ব অনুসারে ভাড়া)">বুক করুন</a></div>
+        <p class="pr-note">ডাক্তারের ফি, টেস্ট ও ওষুধ আলাদা</p>
+      </article>
+    </div>
+    <p class="pr-foot reveal">ওষুধ, স্যালাইন, স্ট্রিপ ও অন্যান্য সামগ্রীর দাম আলাদা।</p>
+  </div>
+</section>
+
 <!-- Services -->
 <section id="services" class="sv-sec" data-view="seba">
   <style>
@@ -1543,6 +1733,56 @@
             <option>ডেইলি মেডিসিন</option>
             <option>ইনজেকশন সেবা</option>
             <option>পার্সোনাল হাইজিন</option>
+            <optgroup label="সেবা ও মূল্য তালিকা">
+              <option data-pid="s1" data-single="একক সেবা" value="ইনজেকশন ৭ দিন, দিনে ২ বেলা (৳৩,০০০)">ইনজেকশন ৭ দিন, দিনে ২ বেলা (৳৩,০০০)</option>
+              <option data-pid="s2" data-single="একক সেবা" value="ইনজেকশন ৭ দিন, দিনে ১ বেলা (৳১,৫০০)">ইনজেকশন ৭ দিন, দিনে ১ বেলা (৳১,৫০০)</option>
+              <option data-pid="s3" data-single="একক সেবা" value="ইনজেকশন ৩ দিন, দিনে ২ বেলা (৳১,২০০)">ইনজেকশন ৩ দিন, দিনে ২ বেলা (৳১,২০০)</option>
+              <option data-pid="s4" data-single="একক সেবা" value="ইনজেকশন ৩ দিন, দিনে ১ বেলা (৳৬০০)">ইনজেকশন ৩ দিন, দিনে ১ বেলা (৳৬০০)</option>
+              <option data-pid="s5" data-single="একক সেবা" value="ইনজেকশন সিঙ্গেল ডোজ, দিনে ১ বেলা (৳২০০)">ইনজেকশন সিঙ্গেল ডোজ, দিনে ১ বেলা (৳২০০)</option>
+              <option data-pid="s6" data-single="একক সেবা" value="IV ক্যানুলা ফিটিং ও সিঙ্গেল ইনজেকশন (৳৩০০)">IV ক্যানুলা ফিটিং ও সিঙ্গেল ইনজেকশন (৳৩০০)</option>
+              <option data-pid="s7" data-single="একক সেবা" value="সিঙ্গেল ক্যানুলা (৳১৫০)">সিঙ্গেল ক্যানুলা (৳১৫০)</option>
+              <option data-pid="s8" data-single="একক সেবা" value="বেবি ক্যানুলা (৳৩০০)">বেবি ক্যানুলা (৳৩০০)</option>
+              <option data-pid="s9" data-single="একক সেবা" value="স্যাম্পল কালেকশন, নওগাঁ সদরের ভিতর (৫ কিমি) (৳২০০)">স্যাম্পল কালেকশন, নওগাঁ সদরের ভিতর (৫ কিমি) (৳২০০)</option>
+              <option data-pid="s10" data-single="একক সেবা" value="স্যাম্পল কালেকশন, নওগাঁ সদরের বাইরে">স্যাম্পল কালেকশন, নওগাঁ সদরের বাইরে</option>
+              <option data-pid="s11" data-single="একক সেবা" value="ক্যাথেটার, নওগাঁ সদরের ভিতর (৳১,০০০)">ক্যাথেটার, নওগাঁ সদরের ভিতর (৳১,০০০)</option>
+              <option data-pid="s12" data-single="একক সেবা" value="ক্যাথেটার, নওগাঁ সদরের বাইরে (৳১,৫০০)">ক্যাথেটার, নওগাঁ সদরের বাইরে (৳১,৫০০)</option>
+              <option data-pid="s13" data-single="একক সেবা" value="ড্রেসিং">ড্রেসিং</option>
+              <option data-pid="s14" data-single="একক সেবা" value="সেলাই কাটা, মহিলা (৳৬০০)">সেলাই কাটা, মহিলা (৳৬০০)</option>
+              <option data-pid="s15" data-single="একক সেবা" value="সেলাই কাটা, পুরুষ (৳৫০০)">সেলাই কাটা, পুরুষ (৳৫০০)</option>
+              <option data-pid="s16" data-single="একক সেবা" value="স্ট্যাপলার রিমুভ, মহিলা (৳১,০০০)">স্ট্যাপলার রিমুভ, মহিলা (৳১,০০০)</option>
+              <option data-pid="s17" data-single="একক সেবা" value="স্ট্যাপলার রিমুভ, পুরুষ (৳৫০০)">স্ট্যাপলার রিমুভ, পুরুষ (৳৫০০)</option>
+              <option data-pid="s18" data-single="একক সেবা" value="NG টিউব (৳৩,০০০)">NG টিউব (৳৩,০০০)</option>
+            </optgroup>
+            <optgroup label="সাপ্তাহিক প্যাকেজ (৭ দিন)">
+              <option data-pid="w1" data-single="৭ দিন" value="সাপ্তাহিক বেড কেয়ার, ৬ ঘণ্টা (৳৩,৫০০)">সাপ্তাহিক বেড কেয়ার, ৬ ঘণ্টা (৳৩,৫০০)</option>
+              <option data-pid="w2" data-single="৭ দিন" value="সাপ্তাহিক বেড কেয়ার, ১২ ঘণ্টা (৳৫,৫০০)">সাপ্তাহিক বেড কেয়ার, ১২ ঘণ্টা (৳৫,৫০০)</option>
+              <option data-pid="w3" data-single="৭ দিন" value="সাপ্তাহিক বেড কেয়ার, ২৪ ঘণ্টা (৳৯,৫০০)">সাপ্তাহিক বেড কেয়ার, ২৪ ঘণ্টা (৳৯,৫০০)</option>
+              <option data-pid="w4" data-single="৭ দিন" value="সাপ্তাহিক মেডিসিন কেয়ার, ৬ ঘণ্টা (৳৩,৫০০)">সাপ্তাহিক মেডিসিন কেয়ার, ৬ ঘণ্টা (৳৩,৫০০)</option>
+              <option data-pid="w5" data-single="৭ দিন" value="সাপ্তাহিক মেডিসিন কেয়ার, ১২ ঘণ্টা (৳৫,৫০০)">সাপ্তাহিক মেডিসিন কেয়ার, ১২ ঘণ্টা (৳৫,৫০০)</option>
+              <option data-pid="w6" data-single="৭ দিন" value="সাপ্তাহিক মেডিসিন কেয়ার, ২৪ ঘণ্টা (৳৯,৫০০)">সাপ্তাহিক মেডিসিন কেয়ার, ২৪ ঘণ্টা (৳৯,৫০০)</option>
+              <option data-pid="w7" data-single="৭ দিন" value="সাপ্তাহিক হাইজিন কেয়ার, ৬ ঘণ্টা (৳৩,৫০০)">সাপ্তাহিক হাইজিন কেয়ার, ৬ ঘণ্টা (৳৩,৫০০)</option>
+              <option data-pid="w8" data-single="৭ দিন" value="সাপ্তাহিক হাইজিন কেয়ার, ১২ ঘণ্টা (৳৫,৫০০)">সাপ্তাহিক হাইজিন কেয়ার, ১২ ঘণ্টা (৳৫,৫০০)</option>
+              <option data-pid="w9" data-single="৭ দিন" value="সাপ্তাহিক হাইজিন কেয়ার, ২৪ ঘণ্টা (৳৯,৫০০)">সাপ্তাহিক হাইজিন কেয়ার, ২৪ ঘণ্টা (৳৯,৫০০)</option>
+              <option data-pid="w10" data-single="৭ দিন" value="সাপ্তাহিক ফুল কেয়ার, ৬ ঘণ্টা (৳৪,৫০০)">সাপ্তাহিক ফুল কেয়ার, ৬ ঘণ্টা (৳৪,৫০০)</option>
+              <option data-pid="w11" data-single="৭ দিন" value="সাপ্তাহিক ফুল কেয়ার, ১২ ঘণ্টা (৳৬,৫০০)">সাপ্তাহিক ফুল কেয়ার, ১২ ঘণ্টা (৳৬,৫০০)</option>
+              <option data-pid="w12" data-single="৭ দিন" value="সাপ্তাহিক ফুল কেয়ার, ২৪ ঘণ্টা (৳১০,৫০০)">সাপ্তাহিক ফুল কেয়ার, ২৪ ঘণ্টা (৳১০,৫০০)</option>
+            </optgroup>
+            <optgroup label="বিশেষ প্যাকেজ">
+              <option data-pid="x1" data-single="৭ দিন" value="সেরে ওঠা প্যাক, ৭ দিন (৳৩,৫০০)">সেরে ওঠা প্যাক, ৭ দিন (৳৩,৫০০)</option>
+              <option data-pid="x2" data-single="৭ দিন" value="মা ও শিশু যত্ন, ৭ দিন, ১২ ঘণ্টা (৳৬,০০০)">মা ও শিশু যত্ন, ৭ দিন, ১২ ঘণ্টা (৳৬,০০০)</option>
+              <option data-pid="x3" data-single="৭ দিন" value="সুগার কেয়ার, ৭ দিন, ১ বেলা (৳১,৫০০)">সুগার কেয়ার, ৭ দিন, ১ বেলা (৳১,৫০০)</option>
+              <option data-pid="x4" data-single="৭ দিন" value="সুগার কেয়ার, ৭ দিন, ২ বেলা (৳৩,০০০)">সুগার কেয়ার, ৭ দিন, ২ বেলা (৳৩,০০০)</option>
+              <option data-pid="x5" data-single="একক সেবা" value="হেলথ চেক, প্রতিবার (৳১৫০)">হেলথ চেক, প্রতিবার (৳১৫০)</option>
+              <option data-pid="x6" data-single="মাসিক" value="হেলথ চেক, মাসে ৪ বার (৳৫০০)">হেলথ চেক, মাসে ৪ বার (৳৫০০)</option>
+              <option data-pid="x7" data-single="একক সেবা" value="স্যালাইন সেবা, প্রতি ব্যাগ (৳৫০০)">স্যালাইন সেবা, প্রতি ব্যাগ (৳৫০০)</option>
+              <option data-pid="x8" data-single="একক সেবা" value="শ্বাস সেবা, প্রতিবার (৳২০০)">শ্বাস সেবা, প্রতিবার (৳২০০)</option>
+              <option data-pid="x9" data-single="প্রতিদিন" value="পাশে আছি, ১২ ঘণ্টা (৳৮০০)">পাশে আছি, ১২ ঘণ্টা (৳৮০০)</option>
+              <option data-pid="x10" data-single="প্রতিদিন" value="পাশে আছি, ২৪ ঘণ্টা (৳১,৪০০)">পাশে আছি, ২৪ ঘণ্টা (৳১,৪০০)</option>
+              <option data-pid="x11" data-single="মাসিক" value="বাবা-মায়ের যত্ন, মাসিক, ১২ ঘণ্টা (৳২০,০০০)">বাবা-মায়ের যত্ন, মাসিক, ১২ ঘণ্টা (৳২০,০০০)</option>
+              <option data-pid="x12" data-single="মাসিক" value="বাবা-মায়ের যত্ন, মাসিক, ২৪ ঘণ্টা (৳৩৫,০০০)">বাবা-মায়ের যত্ন, মাসিক, ২৪ ঘণ্টা (৳৩৫,০০০)</option>
+              <option data-pid="x13" data-single="একক সেবা" value="ডাক্তার সাথী, সদরের ভিতর (৫ কিমি), ৩ ঘণ্টা পর্যন্ত (৳৮০০)">ডাক্তার সাথী, সদরের ভিতর (৫ কিমি), ৩ ঘণ্টা পর্যন্ত (৳৮০০)</option>
+              <option data-pid="x15" data-single="একক সেবা" value="ডাক্তার সাথী, সদরের বাইরে (৳৮০০ + দূরত্ব অনুসারে ভাড়া)">ডাক্তার সাথী, সদরের বাইরে (৳৮০০ + দূরত্ব অনুসারে ভাড়া)</option>
+            </optgroup>
           </select>
         </label>
         <label>সময়কাল
@@ -1942,6 +2182,122 @@
   });
   window.AJ_BOOK = { save: saveBooking }; // জমা রাখা (অফলাইন) বুকিং পরে পাঠাতে js/offline.js এটি ডাকে
 </script>
+<script id="priceScript">
+/* সেবা ও মূল্য তালিকা: "বুক করুন" চাপলে বুকিং ফর্মে সেই সেবাটি বেছে দেয়।
+   একক সেবা ও সাপ্তাহিক প্যাকেজে সময়কালের ঘরটি লুকানো থাকে ও তার মান "একক সেবা" বা "৭ দিন" যায় (বুকিংয়ের আগের ঘরগুলোই ব্যবহার হয়)। */
+(function () {
+  "use strict";
+  var SINGLE = "একক সেবা";
+  var pkg = document.getElementById("pkgSelect"), dur = document.getElementById("durSelect"), form = document.getElementById("bookingForm");
+  if (!pkg || !dur || !form) return;
+  var durLabel = dur.closest ? dur.closest("label") : dur.parentNode;
+  function fixedDur() {
+    var o = pkg.options[pkg.selectedIndex];
+    return (o && o.getAttribute("data-single")) || "";
+  }
+  function singleOpt() {
+    for (var i = 0; i < dur.options.length; i++) if (dur.options[i].getAttribute("data-pr")) return dur.options[i];
+    return null;
+  }
+  function sync() {
+    var fd = fixedDur(), on = !!fd, o = singleOpt();
+    if (on) {
+      if (!o) { o = document.createElement("option"); o.setAttribute("data-pr", "1"); dur.appendChild(o); }
+      o.value = fd; o.textContent = fd;
+      o.selected = true;
+    } else if (o) {
+      var was = o.selected;
+      dur.removeChild(o);
+      if (was) for (var i = 0; i < dur.options.length; i++) dur.options[i].selected = dur.options[i].defaultSelected;
+    }
+    if (durLabel) durLabel.classList.toggle("pr-single-hide", on);
+  }
+  function pick(value) {
+    var found = false;
+    for (var i = 0; i < pkg.options.length; i++) {
+      var hit = pkg.options[i].value === value && !!pkg.options[i].getAttribute("data-single");
+      pkg.options[i].selected = hit;
+      if (hit) found = true;
+    }
+    var cards = document.querySelectorAll(".care.picked");
+    for (var j = 0; j < cards.length; j++) cards[j].classList.remove("picked");
+    sync();
+    return found;
+  }
+  document.addEventListener("click", function (e) {
+    var a = e.target && e.target.closest ? e.target.closest("a.pr-book[data-svc]") : null;
+    if (a) {
+      e.preventDefault();
+      pick(a.getAttribute("data-svc"));
+      if (window.AJ_VIEW) window.AJ_VIEW.go("booking");
+      else document.getElementById("booking").scrollIntoView();
+      return;
+    }
+    setTimeout(sync, 0); // অন্য বোতাম (প্যাকেজ কার্ড, "আপনার কী দরকার?") প্যাকেজ বদলালে সময়কালের ঘর ফিরে আসে
+  });
+  pkg.addEventListener("change", sync);
+  form.addEventListener("reset", function () { setTimeout(sync, 0); });
+  form.addEventListener("submit", sync, true); // জমার ঠিক আগে মান মিলিয়ে নেওয়া
+  // ---- অ্যাডমিনের বদলানো নাম/দাম/দেখানো-লুকানো (site/settings -> packages._prices) ----
+  // পেজের নিজের লেখাই শুরুতে দেখায়; সংরক্ষিত মান এলে তার ওপর বসে। সব লেখা textContent দিয়ে বসে।
+  var rows = document.querySelectorAll("#prices .pr-row[data-pid]"), KEY = "aj_prices_v1";
+  function clean(v, max) { return typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : ""; }
+  function compose(row) {
+    var v = (row.getAttribute("data-pre") || "") + row.querySelector(".pr-name").textContent, p = row.querySelector(".pr-price").textContent;
+    if (/[0-9০-৯]/.test(p)) v += " (" + p + ")";
+    return v.slice(0, 60);
+  }
+  for (var r0 = 0; r0 < rows.length; r0++) {
+    rows[r0].setAttribute("data-dn", rows[r0].querySelector(".pr-name").textContent);
+    rows[r0].setAttribute("data-dp", rows[r0].querySelector(".pr-price").textContent);
+    rows[r0].setAttribute("data-dt", rows[r0].querySelector(".pr-price").classList.contains("pr-txt") ? "1" : "");
+  }
+  function applyPrices(conf) {
+    var items = conf && typeof conf === "object" && conf.items && typeof conf.items === "object" ? conf.items : {};
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i], pid = row.getAttribute("data-pid"), it = Object.prototype.hasOwnProperty.call(items, pid) ? items[pid] : null;
+      if (!it || typeof it !== "object") it = {};
+      var n = clean(it.n, 40) || row.getAttribute("data-dn"), p = clean(it.p, 30) || row.getAttribute("data-dp");
+      var pe = row.querySelector(".pr-price");
+      row.querySelector(".pr-name").textContent = n;
+      pe.textContent = p;
+      pe.classList.toggle("pr-txt", p === row.getAttribute("data-dp") ? row.getAttribute("data-dt") === "1" : (!/[0-9০-৯]/.test(p) || p.length > 9));
+      row.hidden = it.h === true;
+      var v = compose(row), a = row.querySelector("a.pr-book"), o = pkg.querySelector('option[data-pid="' + pid + '"]');
+      if (a) a.setAttribute("data-svc", v);
+      if (o) {
+        o.value = v; o.textContent = v; o.hidden = row.hidden; o.disabled = row.hidden;
+        if (row.hidden && o.selected) { o.selected = false; pkg.value = ""; }
+      }
+    }
+    var cards = document.querySelectorAll("#prices .pr-card");
+    for (var c = 0; c < cards.length; c++) {
+      var subs = cards[c].querySelectorAll(".pr-sub");
+      for (var s2 = 0; s2 < subs.length; s2++) {
+        var any = false, e = subs[s2].nextElementSibling;
+        while (e && !e.classList.contains("pr-sub")) { if (e.classList.contains("pr-row") && !e.hidden) any = true; e = e.nextElementSibling; }
+        subs[s2].hidden = !any;
+      }
+      cards[c].hidden = !cards[c].querySelector(".pr-row:not([hidden])");
+    }
+    var heads = document.querySelectorAll("#prices .pr-block");
+    for (var h2 = 0; h2 < heads.length; h2++) {
+      var g = heads[h2].nextElementSibling;
+      heads[h2].hidden = !(g && g.querySelector(".pr-card:not([hidden])"));
+    }
+    var og = pkg.querySelectorAll("optgroup");
+    for (var g2 = 0; g2 < og.length; g2++) { og[g2].hidden = !og[g2].querySelector("option:not([hidden])"); og[g2].disabled = og[g2].hidden; }
+    sync();
+  }
+  function apply(conf) { // সার্ভার থেকে আসা মান: বসানো + পরের বার দ্রুত দেখানোর জন্য ফোনে রেখে দেওয়া
+    applyPrices(conf);
+    try { if (conf && typeof conf === "object") localStorage.setItem(KEY, JSON.stringify(conf).slice(0, 20000)); else localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
+  }
+  try { var saved = JSON.parse(localStorage.getItem(KEY) || "null"); if (saved) applyPrices(saved); } catch (e) { /* ignore */ }
+  window.AJ_PRICE = { pick: pick, sync: sync, SINGLE: SINGLE, apply: apply, compose: compose };
+  sync();
+})();
+</script>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -2080,6 +2436,7 @@
       changed = true;
     }
     var pk = s.packages && typeof s.packages === "object" ? s.packages : {};
+    if (window.AJ_PRICE && window.AJ_PRICE.apply) window.AJ_PRICE.apply(pk._prices); // সেবা ও মূল্য তালিকার বদল
     document.querySelectorAll(".care").forEach(function (card) {
       var btn = card.querySelector("[data-pkg]");
       var conf = btn ? pk[btn.getAttribute("data-pkg")] : null;
@@ -2111,7 +2468,7 @@
       if (Object.values(cfg).includes("PASTE_HERE")) return;
       if (!firebase.apps.length) firebase.initializeApp(cfg);
       firebase.firestore().collection("site").doc("settings").get().then(function (snap) {
-        if (snap.exists) apply(snap.data());
+        if (snap.exists) apply(snap.data()); else if (window.AJ_PRICE && window.AJ_PRICE.apply) window.AJ_PRICE.apply(null);
       }).catch(function () { /* পড়া না গেলে পেজের নিজের লেখাই থাকে */ });
     } catch (e) { /* ignore */ }
   }
