@@ -1,0 +1,42 @@
+/* নার্স ও পরিবারের প্যানেল: ভাগ করা পাতা। কম্পিউটারে উপরে ট্যাব, ফোনে নিচে মেনু (মূল পেজের নিচের মেনুর চেহারায়)। */
+.pmain { display: flex; flex-direction: column; }
+.pmain > * { min-width: 0; }
+.pmain > .p-off { display: none !important; }
+.pmain > .p-first { order: -1; }
+.pmain > #callMissed, .pmain > #pushAsk { order: -2; }
+.pmain > #callHome, .pmain > #tixHome { margin-top: 12px; }
+.pmain > section > .sec-title:first-child { margin-top: 6px; }
+.p-pt { margin: 14px 0 8px; font-size: 1.02rem; font-weight: 700; color: var(--ink); }
+.p-pt:first-child { margin-top: 0; }
+.ptabs .tab { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex: 0 0 auto; }
+/* উপরের বারে নাম লম্বা হলে বোতামের নিচে ঢুকে না গিয়ে "…" দিয়ে কাটা পড়ে */
+.app-bar .brand { flex: 1 1 auto; }
+.app-bar .brand > div { min-width: 0; flex: 1 1 auto; }
+.app-bar .brand span { max-width: 100%; }
+.pnav { display: none; }
+.pb:empty, .ptabs .count:empty { display: none; }
+@media (max-width: 760px) {
+  .ptabs { display: none; }
+  .pnav { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 55; background: #1f1d3a; box-shadow: 0 -8px 22px rgba(31,29,58,.18);
+    overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+  .pnav::-webkit-scrollbar { display: none; }
+  .pnav a { position: relative; flex: 1 0 52px; min-width: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    min-height: 58px; padding: 6px 2px; text-decoration: none; color: #a9a7c4; font-size: .8rem; font-weight: 600; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+  .pnav .vi { line-height: 1; }
+  .pnav .vi svg { width: 22px; height: 22px; display: block; }
+  .pnav a.on { color: #ffd23f; }
+  .pnav a:focus-visible { outline: 2px solid #ffd23f; outline-offset: -3px; }
+  .pnav .pb { position: absolute; top: 5px; left: calc(50% + 6px); min-width: 17px; height: 17px; padding: 0 4px; border-radius: 99px; background: #e11d48; color: #fff;
+    font: 700 .68rem/17px 'Hind Siliguri', sans-serif; text-align: center; }
+  body.has-pnav { padding-bottom: calc(58px + env(safe-area-inset-bottom, 0px)); }
+  body.has-pnav main { padding-bottom: 28px; }
+  body.has-pnav #toast { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+  body.has-pnav #ajSayBar { bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
+  /* লোকেশন শেয়ারের সবুজ বার: নিচের মেনুর ঠিক উপরে বসে; রোগীর পাতা (শিট) খোলা থাকলে শিটের উপরেই, একদম নিচে */
+  body.has-pnav .share-bar { bottom: calc(58px + env(safe-area-inset-bottom, 0px)); padding-bottom: 10px; }
+  body.has-pnav:has(.sheet) .share-bar { bottom: 0; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+  body.has-pnav.sharing main { padding-bottom: 160px; }
+  body.has-pnav.sharing #toast { bottom: calc(205px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 400px) { .pnav a { font-size: .72rem; padding: 6px 0; } }
