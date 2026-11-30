@@ -73,6 +73,11 @@
   function clock(sec) { var m = Math.floor(sec / 60), s = sec % 60; var t = (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s; return AJ.bn ? AJ.bn(t) : t; }
   function label(p) { return p ? ((p.name || "") + (p.patientNo ? " (" + p.patientNo + ")" : "")).slice(0, 120) : ""; }
   function notify(list) { list.slice().forEach(function (f) { try { f(); } catch (e) { /* ignore */ } }); }
+  // অন্য ফাইলের (js/tix.js টিকিট, js/push.js অ্যাপের ঘণ্টা) জন্য ছোট সংযোগ-বিন্দু। এগুলো না থাকলে কল আগের মতোই চলে।
+  C.hooks = { init: [], created: [], incoming: [], answered: [], ended: [] };
+  function fire(name, arg) { (C.hooks[name] || []).slice().forEach(function (f) { try { f(arg); } catch (e) { /* ignore */ } }); }
+  C.ctx = function () { return { db: db, me: me, profile: profile, role: role, gate: gate, gateLoaded: gateLoaded }; };
+  C.util = { who: who, ms: ms, when: when, label: label, roleLabel: roleLabel, live: function (el, draw) { live(el, gateSubs, draw); } };
 
   // ---------- স্টাইল ----------
   (function () {
@@ -367,11 +372,12 @@
 
   // ---------- কল শুরু (কলকারী) ----------
   // target: { uid, name, role } ; patient: রোগীর ডকুমেন্ট বা null ; ফেরত: Promise<true/false> (কল তৈরি হয়েছে কি না)
-  C.start = function (target, patient, audioOnly) {
+  // ticket (ঐচ্ছিক): { id } দিলে কলটি সেই টিকিটের অনুমতিতে হয় (পুরো সাইটের সুইচ বন্ধ থাকলেও); নিয়ম সার্ভারে যাচাই হয়
+  C.start = function (target, patient, audioOnly, ticket) {
     if (!me || !target || !target.uid) return Promise.resolve(false);
     if (AJ.offline && AJ.offline()) { AJ.toast("ইন্টারনেট নেই। ভিডিও কল করতে ইন্টারনেট লাগে।", true); return Promise.resolve(false); }
     if (cur || ringing) { AJ.toast("আরেকটি কল চলছে।", true); return Promise.resolve(false); }
-    if (!gate.enabled) { AJ.toast("ভিডিও কল এখন বন্ধ আছে। জরুরি হলে অফিসে কল করুন: " + OFFICE, true); return Promise.resolve(false); }
+    if (!gate.enabled && !(ticket && ticket.id)) { AJ.toast("ভিডিও কল এখন বন্ধ আছে। জরুরি হলে অফিসে কল করুন: " + OFFICE, true); return Promise.resolve(false); }
     if (profile.callBlocked === true) { AJ.toast("আপনার অ্যাকাউন্ট থেকে ভিডিও কল বন্ধ রাখা হয়েছে। অফিসে কল করুন: " + OFFICE, true); return Promise.resolve(false); }
     var lim = limitText(target.uid);
     if (lim) { AJ.toast(lim, true); return Promise.resolve(false); }
@@ -379,6 +385,7 @@
     var data = { from: me.uid, to: target.uid, fromName: String(profile.name || "").slice(0, 80), fromRole: role,
       toName: String(target.name || "").slice(0, 80), toRole: target.role, patientId: (patient && patient.id) || "", patientLabel: label(patient),
       audioOnly: !!audioOnly, status: "ringing" };
+    if (ticket && ticket.id) data.ticketId = String(ticket.id);
     var s = (cur = newSession(ref.id, ref, "caller", { uid: target.uid, name: target.name, role: target.role }, data));
     var u = screen();
     u.name.textContent = who(target.name, target.role);
@@ -396,6 +403,7 @@
         return ref.set(data).then(function () {
           if (s.done) { cleanupDoc(ref, 0); return false; }
           s.docReady = true; s.state = "ringing";
+          fire("created", { id: ref.id, data: data });
           setStatus("কল যাচ্ছে…"); setCenter(who(target.name, target.role), "তাঁর পাতা খোলা থাকলে ঘণ্টা বাজবে। ৪০ সেকেন্ডে না ধরলে কল নিজে থেকে কেটে যাবে।");
           ringStart(false); drawButtons(s); listen(s);
           later(s, function () { if (!s.done && s.state === "ringing") finish(s, "missed", "timeout", "তিনি কল ধরেননি। তিনি পাতা খুললে \"মিসড কল\" দেখবেন।"); }, CFG.ringMs);
@@ -404,7 +412,7 @@
       });
     }).catch(function (err) {
       var denied = err && (err.code === "permission-denied");
-      var t = (err && err.bn) || (denied ? "এই কলটি করার অনুমতি নেই, অথবা ভিডিও কল এখন বন্ধ আছে।" : "কল শুরু করা যায়নি। " + (AJ.errText ? AJ.errText(err) : ""));
+      var t = (err && err.bn) || (denied ? (data.ticketId ? "এই টিকিটে এখন কল করা যাচ্ছে না (সময়ের বাইরে, টিকিট বাতিল, অথবা অনুমতি নেই)।" : "এই কলটি করার অনুমতি নেই, অথবা ভিডিও কল এখন বন্ধ আছে।") : "কল শুরু করা যায়নি। " + (AJ.errText ? AJ.errText(err) : ""));
       localEnd(s, t, false);
       return false;
     });
@@ -425,6 +433,7 @@
     if (!d.audioOnly) u.btns.appendChild(btn("শুধু কথায় গ্রহণ", "", function () { accept(true); }, "accept-audio"));
     u.btns.appendChild(btn("বাতিল", "end", function () { reject(); }, "reject"));
     ringStart(true);
+    fire("incoming", { id: id, data: d });
     ringing.timer = setTimeout(function () { if (ringing && ringing.id === id) { hideIncoming(); } }, CFG.ringMs + 8000);
   }
   function hideIncoming() {
@@ -436,9 +445,12 @@
   function reject() {
     if (!ringing) return;
     var r = ringing; handled[r.id] = true;
-    r.ref.update({ status: "ended", endReason: "rejected", endedAt: AJ.now() }).catch(function () { /* ignore */ });
+    r.ref.update({ status: "ended", endReason: "rejected", endedAt: AJ.now() }).catch(function () { /* ignore */ }).then(function () { fire("ended", { id: r.id, side: "callee" }); });
     clearTimeout(r.timer); ringing = null; ringStop(); closeScreen();
   }
+  // অ্যাপের নোটিফিকেশনে "ধরুন" চাপলে: ঐ কলটি এখনো বাজতে থাকলে গ্রহণ করা
+  C.ringingId = function () { return ringing ? ringing.id : ""; };
+  C.acceptIncoming = function (id, audioOnly) { if (ringing && ringing.id === id && !cur) { accept(!!audioOnly); return true; } return false; };
   function accept(audioOnly) {
     if (!ringing || cur) return;
     var r = ringing; clearTimeout(r.timer); ringing = null; ringStop(); handled[r.id] = true;
@@ -464,6 +476,7 @@
       }).then(function () {
         if (s.done) return;
         s.docReady = true; s.state = "connecting"; setStatus("জোড়া লাগছে…"); drawButtons(s); listen(s);
+        fire("answered", { id: r.id });
         if (!d.audioOnly && audioOnly) later(s, function () { setAudioOnly(s, true, false); }, 1500);
         later(s, function () { if (!s.done && s.state !== "connected") finish(s, "failed", "failed", C.FAIL_TEXT); }, CFG.connectMs);
       });
@@ -512,7 +525,7 @@
     stopLocal(s);
     var ref = s.ref;
     s.logP = writeLog(ref, outcome, dur).then(function (ok) {
-      return ref.update({ status: "ended", endReason: reason, endedAt: AJ.now() }).catch(function () { /* ignore */ }).then(function () { cleanupDoc(ref, 2500); return ok; });
+      return ref.update({ status: "ended", endReason: reason, endedAt: AJ.now() }).catch(function () { /* ignore */ }).then(function () { if (!s.startedAt) fire("ended", { id: s.id, side: s.side }); cleanupDoc(ref, 2500); return ok; });
     });
     afterEnd(s, outcome, dur, text);
   }
@@ -744,6 +757,7 @@
         }
       }
       if (role !== "admin") box.appendChild(adminContact(p));
+      if (C.tix && C.tix.patientPart) { try { box.appendChild(C.tix.patientPart(p)); } catch (e) { /* ignore */ } }
       box.appendChild(h("p", { class: "call-note", text: C.OPEN_TEXT }));
       box.appendChild(h("p", { class: "call-note", text: "কারো ফোন নম্বর দেখানো হয় না। কল রেকর্ড হয় না। " + C.KEEP_TEXT }));
     }
@@ -865,6 +879,7 @@
               AJ.toast(blocked ? "ভিডিও কল আবার চালু করা হয়েছে।" : "এই অ্যাকাউন্টের ভিডিও কল বন্ধ করা হয়েছে।");
             }).catch(function (err) { AJ.toast(AJ.errText(err), true); });
           } }));
+          if (C.tix && C.tix.userButton) { try { acts.appendChild(C.tix.userButton(u)); } catch (e) { /* ignore */ } }
           card.appendChild(acts);
           list.appendChild(card);
         });
@@ -958,6 +973,7 @@
     }
     watchIncoming();
     C.refreshMissed();
+    fire("init", { user: me, profile: profile });
   };
 
   // অ্যাডমিনের ট্যাব এখনই বসে (admin.js ট্যাবের বোতাম পরে বাঁধে); admin.js-এর পরে লোড হলে তবেই AJA থাকে
