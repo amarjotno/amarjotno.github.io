@@ -1,0 +1,19 @@
+{
+  "name": "আমার যত্ন নার্সিং হোম সার্ভিস",
+  "short_name": "আমার যত্ন",
+  "description": "নওগাঁ জেলায় বাসায় নার্সিং সেবা: বুকিং, রোগীর তথ্য ও সেবার ইতিহাস।",
+  "lang": "bn",
+  "dir": "ltr",
+  "id": "/",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fffdf8",
+  "theme_color": "#ff5c8a",
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

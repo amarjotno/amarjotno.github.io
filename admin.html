@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=5">
+<link rel="stylesheet" href="css/app.css?v=7">
 </head>
 <body>
 <header class="app-bar">
@@ -201,6 +201,19 @@
       <button class="btn btn-main btn-block" type="submit" id="setBtn">সেটিংস সংরক্ষণ করুন</button>
       <p class="msg" id="setMsg"></p>
     </form>
+    <div class="card" id="pushBox" style="margin-top:22px">
+      <h3>অ্যাপে নোটিফিকেশন পাঠান</h3>
+      <p class="muted">যাঁরা নতুন অ্যাপটি ফোনে বসিয়েছেন, তাঁদের সবার ফোনে একটি বার্তা পাঠাতে নিচের বোতাম চাপুন। গুগলের Firebase পাতা নতুন ট্যাবে খুলবে (আপনার গুগল অ্যাকাউন্টে লগইন থাকতে হবে)।</p>
+      <a class="btn btn-main" id="pushBtn" href="https://console.firebase.google.com/project/amar-jotno/messaging" target="_blank" rel="noopener noreferrer">নোটিফিকেশন পাঠান</a>
+      <ol class="steps">
+        <li>পাতা খুললে "New campaign" বা "Create your first campaign" চেপে "Notifications" বাছুন।</li>
+        <li>"Notification title"-এ শিরোনাম লিখুন।</li>
+        <li>"Notification text"-এ লেখা লিখুন, তারপর Next চাপুন।</li>
+        <li>অ্যাপ বাছুন: "Amar Jotno Android", তারপর Next চাপুন।</li>
+        <li>শেষে Review চেপে Publish চাপুন।</li>
+      </ol>
+      <div class="info-box">বার্তাটি শুধু সেই ফোনগুলোতে পৌঁছায় যেখানে নতুন অ্যাপটি বসানো আছে এবং নোটিফিকেশনের অনুমতি দেওয়া আছে। ওয়েবসাইট ব্রাউজারে খুললে বা পুরনো অ্যাপে এটি আসে না। রোগীর নাম বা ব্যক্তিগত তথ্য নোটিফিকেশনে লিখবেন না।</div>
+    </div>
   </section>
   <section id="tab-home" class="hidden">
     <div class="sec-title"><h2>হোম পেজ</h2></div>
@@ -238,6 +251,19 @@
       <button class="btn btn-main btn-block" type="submit" id="homeBtn">হোম পেজ সংরক্ষণ করুন</button>
       <p class="msg" id="homeMsg"></p>
     </form>
+    <div id="heroSec">
+    <div class="card" style="margin-top:22px">
+      <h3>হোম পেজের বড় ছবি</h3>
+      <div class="info-box">মূল পেজের একদম উপরে যে বড় ছবিটি দেখায়, সেটি এখান থেকে বদলাতে পারেন। লম্বাটে (খাড়া) ছবি সবচেয়ে ভালো দেখায়; মুখ যেন ছবির উপরের অর্ধেকে থাকে, কারণ নিচের অংশে লেখা বসে। ছবি নিজে থেকেই ছোট করে নেওয়া হয়। কিছু না দিলে আগের ছবিটিই থাকে।</div>
+      <label>নতুন ছবি বাছুন<input type="file" id="heroFile" accept="image/*"></label>
+      <div id="heroPrev" class="hero-prev"></div>
+      <div class="card-actions">
+        <button class="btn btn-main" type="button" id="heroSave" disabled>এই ছবি সংরক্ষণ করুন</button>
+        <button class="btn btn-sm hidden" type="button" id="heroReset">আগের (মূল) ছবিতে ফিরে যান</button>
+      </div>
+      <p class="msg" id="heroMsg"></p>
+    </div>
+    </div>
   </section>
 
   <section id="tab-chat" class="hidden">
@@ -261,14 +287,18 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="js/firebase-config.js"></script>
-<script src="js/common.js?v=6"></script>
+<script src="js/offline.js?v=1"></script>
+<script src="js/common.js?v=7"></script>
 <script src="js/care.js?v=1"></script>
-<script src="js/extra.js?v=2"></script>
+<script src="js/extra.js?v=3"></script>
 <script src="js/chart.js?v=1"></script>
-<script src="js/admin.js?v=9"></script>
-<script src="js/admin2.js?v=1"></script>
+<script src="js/loc.js?v=1"></script>
+<script src="js/admin.js?v=10"></script>
+<script src="js/admin2.js?v=2"></script>
 <script src="js/admin3.js?v=1"></script>
-<script src="js/admin4.js?v=2"></script>
-<script src="js/admin5.js?v=1"></script>
+<script src="js/admin4.js?v=3"></script>
+<script src="js/admin5.js?v=2"></script>
+<script src="js/pay.js?v=1"></script>
+<script src="js/call.js?v=1"></script>
 </body>
 </html>
