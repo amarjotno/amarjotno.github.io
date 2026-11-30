@@ -1,0 +1,9 @@
+{
+  "versionCode": 2,
+  "versionName": "1.1",
+  "apkUrl": "https://amarjotno.github.io/app/amar-jotno.apk",
+  "notes": "লোকেশন, ভিডিও কল ও অ্যাপের ভেতর থেকে আপডেট নেওয়ার সুবিধা যোগ হয়েছে।",
+  "required": false,
+  "sha256": "ac23b3a20608685acc3a0ba15b002de1c5fb8b1621715fdbce9a03805535ec55",
+  "size": 127971
+}
