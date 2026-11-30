@@ -19,26 +19,24 @@
         return String(a.name || "").localeCompare(String(b.name || ""), "bn");
       });
       render();
+      if (!gotPatients) { gotPatients = true; if ((!AJ.panel || AJ.panel.current() === "records") && !recordsLoaded) loadRecords(); }
     }, function (err) {
       AJ.clear($("patientList")).appendChild(h("div", { class: "warn-box", text: AJ.errText(err) }));
     });
   });
 
   // ---------- ট্যাব ----------
-  var recordsLoaded = false;
+  var recordsLoaded = false, gotPatients = false;
   function bindTabs() {
-    var tabs = document.querySelectorAll("#tabs .tab");
-    tabs.forEach(function (t) {
-      t.addEventListener("click", function () {
-        tabs.forEach(function (x) { x.classList.toggle("active", x === t); });
-        ["patients", "duty", "records", "profile"].forEach(function (name) {
-          $("tab-" + name).classList.toggle("hidden", name !== t.dataset.tab);
-        });
-        if (t.dataset.tab === "records" && !recordsLoaded) loadRecords();
-        if (t.dataset.tab === "duty") loadDuty();
-      });
-    });
+    // ভাগ দেখানো/লুকানো, নিচের মেনু, # ঠিকানা ও শেষ খোলা ভাগ মনে রাখা: js/panel.js
+    if (AJ.panel) AJ.panel.init({ key: "nurse", def: "patients", onShow: onTab });
+    else loadDuty(); // panel.js না এলে সব ভাগ এক পাতায় দেখায়; ডিউটি তখনই লোড হয়
     $("recordsReload").addEventListener("click", function () { loadRecords(); });
+  }
+
+  function onTab(name) {
+    if (name === "records" && !recordsLoaded && gotPatients) loadRecords(); // রোগীর তালিকা আসার আগে খুললে তালিকা এলে লোড হয়
+    if (name === "duty") loadDuty();
   }
 
   // ---------- আমার ডিউটি (রোস্টার) ----------

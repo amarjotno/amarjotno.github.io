@@ -305,6 +305,7 @@
       AJ.clear(list);
       if (!loaded) return;
       var live = tix.filter(isLive), old = tix.filter(function (t) { return !isLive(t); }).slice(0, 5);
+      if (AJ.panel) AJ.panel.badge("calls", live.length); // চালু/অপেক্ষমাণ টিকিটের সংখ্যা মেনুতে
       if (!live.length && !old.length) { list.appendChild(h("p", { class: "tix-note", text: "আপনার কোনো টিকিট নেই।" })); return; }
       live.sort(function (a, b) { return startOf(a) - startOf(b); }).forEach(function (t) { list.appendChild(card(t)); });
       if (old.length) { list.appendChild(h("p", { class: "tix-note", text: "আগের টিকিট:" })); old.forEach(function (t) { list.appendChild(card(t)); }); }
@@ -356,6 +357,7 @@
   }
   // নোটিফিকেশন থেকে এলে টিকিটের জায়গায় নিয়ে যাওয়া
   T.focus = function () {
+    if (AJ.panel) AJ.panel.go("calls"); // নার্স/পরিবারের প্যানেলে আগে "ভিডিও কল ও টিকিট" ভাগ খোলা
     var el = document.getElementById("tixAdmin") || document.getElementById("tixHome");
     if (el && el.scrollIntoView) { try { el.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { el.scrollIntoView(); } }
   };
