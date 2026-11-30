@@ -182,3 +182,25 @@ h3.sub { font-size: 1.1rem; margin: 4px 0 10px; }
 .chart-ax { font-size: 10px; fill: #6b7280; font-family: inherit; }
 .chart-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
 .chart-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
+
+/* ---------- লোকেশন, বিকাশ, অফলাইন ---------- */
+.loc-box .loc-dist { font-size: 1.12rem; font-weight: 800; margin: 6px 0 2px; color: #0f766e; overflow-wrap: anywhere; }
+.loc-box p { margin: 6px 0; }
+.loc-field { background: #f5f3ff; border-radius: 14px; padding: 12px; }
+.share-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 85; background: #065f46; color: #fff; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; font-weight: 700; font-size: 0.92rem; box-shadow: 0 -6px 18px rgba(0,0,0,0.2); }
+.share-bar .share-text { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.share-dot { width: 12px; height: 12px; border-radius: 50%; background: #4ade80; flex: 0 0 auto; animation: sharePulse 1.4s infinite; }
+@keyframes sharePulse { 0% { box-shadow: 0 0 0 0 rgba(74,222,128,0.8); } 100% { box-shadow: 0 0 0 12px rgba(74,222,128,0); } }
+@media (prefers-reduced-motion: reduce) { .share-dot { animation: none; } }
+body.sharing main, body.sharing .sheet-body { padding-bottom: 110px; }
+body.sharing #toast { bottom: 96px; }
+.pending-sync { display: block; margin-bottom: 8px; text-align: center; }
+.bkash-box .bkash-line { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 1rem; }
+.bkash-box .bkash-num { font-size: 1.25rem; letter-spacing: 0.04em; color: #be123c; }
+.bkash-steps { margin: 0; padding-left: 1.4em; font-size: 0.92rem; display: grid; gap: 4px; }
+
+/* হোম পেজের বড় ছবি ও নোটিফিকেশন বাক্স (অ্যাডমিন) */
+.hero-prev { margin: 10px 0; }
+.hero-prev img { display: block; width: 100%; max-width: 240px; height: auto; border-radius: 16px; border: 1px solid #ece8f7; }
+ol.steps { margin: 14px 0; padding-left: 22px; }
+ol.steps li { margin: 4px 0; }
