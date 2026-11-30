@@ -212,6 +212,8 @@
         .catch(function (err) { sel.value = st; AJ.toast(AJ.errText(err), true); })
         .then(function () { sel.disabled = false; });
     });
+    // বুকিংয়ের সাথে দেওয়া বাড়ির লোকেশন (থাকলে): শুধু অ্যাডমিন দেখেন
+    var bLoc = (window.AJLOC && window.AJLOC.valid(b.loc)) ? window.AJLOC.clean(b.loc) : null;
     return h("article", { class: "card st-" + st },
       h("div", { class: "card-top" },
         h("strong", { text: b.bookingNo || b.id }),
@@ -219,11 +221,13 @@
       h("h4", { text: AJ.val(b.name) }),
       AJ.row("মোবাইল", b.phone, AJ.telHref(b.phone)),
       AJ.row("ঠিকানা", b.address),
+      bLoc ? AJ.row("লোকেশন", "দেওয়া আছে" + (bLoc.acc !== undefined ? " (আনুমানিক " + AJ.bn(bLoc.acc) + " মিটার)" : "")) : null,
       AJ.row("প্যাকেজ", [b.package, b.duration].filter(Boolean).join(" · ")),
       b.message ? AJ.row("অতিরিক্ত", b.message) : null,
       AJ.row("সময়", AJ.fmt(b.createdAt)),
       h("div", { class: "card-actions" },
         sel,
+        bLoc ? window.AJLOC.mapLink(bLoc, "ম্যাপে দেখুন", "btn btn-soft btn-sm map-btn") : null,
         h("button", { class: "btn btn-soft btn-sm", type: "button", text: "রোগী হিসেবে যোগ করুন",
           onclick: function () { patientSheet(null, b); } }),
         TRACK_ID.test(b.id) ? h("button", { class: "btn btn-soft btn-sm track-note-btn", type: "button", text: "গ্রাহকের জন্য বার্তা",
@@ -368,8 +372,10 @@
     if (isNew && fromBooking) {
       p = { name: "", guardianName: fromBooking.name || "", phone: fromBooking.phone || "", address: fromBooking.address || "",
         package: fromBooking.package || "", duration: fromBooking.duration || "", condition: fromBooking.message || "",
-        bookingNo: fromBooking.bookingNo || fromBooking.id || "" };
+        bookingNo: fromBooking.bookingNo || fromBooking.id || "", loc: fromBooking.loc || null };
     }
+    // বাড়ির লোকেশনের ঘর (js/loc.js থাকলে): বুকিং থেকে, হাতে লিখে, এই ডিভাইস থেকে, বা মুছে
+    var locField = window.AJLOC ? window.AJLOC.adminField(p, S.bookings) : null;
     var f = {
       name: h("input", { type: "text", required: true, maxlength: "80", value: p.name || "" }),
       age: h("input", { type: "text", maxlength: "20", inputmode: "numeric", value: p.age || "" }),
@@ -411,6 +417,7 @@
       h("div", { class: "two" }, h("label", {}, "বয়স", f.age), h("label", {}, "লিঙ্গ", f.gender)),
       h("div", { class: "two" }, h("label", {}, "অভিভাবকের নাম", f.guardianName), h("label", {}, "মোবাইল নম্বর *", f.phone)),
       h("label", {}, "ঠিকানা *", f.address),
+      locField ? locField.el : null,
       h("label", {}, "রোগের বিবরণ / বিশেষ প্রয়োজন", f.condition),
       h("div", { class: "two" }, h("label", {}, "প্যাকেজ", f.package), h("label", {}, "সময়কাল", f.duration)),
       h("div", { class: "two" }, h("label", {}, "রক্তের গ্রুপ", f.bloodGroup), h("label", {}, "রেফার করা ডাক্তার", f.refDoctor)),
@@ -430,6 +437,10 @@
       if (!f.name.value.trim() || !f.phone.value.trim() || !f.address.value.trim()) {
         msg.textContent = "রোগীর নাম, মোবাইল নম্বর ও ঠিকানা দিতে হবে।"; return;
       }
+      var locRead = locField ? locField.read() : null;
+      if (locRead && !locRead.ok) { msg.textContent = locRead.msg; return; }
+      // নতুন রোগীর আইডি চলতি তালিকা দেখে বসে; ইন্টারনেট ছাড়া তালিকা পুরোনো হতে পারে, তাই তখন নতুন রোগী যোগ বন্ধ
+      if (isNew && AJ.offline && AJ.offline()) { msg.textContent = "ইন্টারনেট নেই। নতুন রোগীর আইডি বসাতে ইন্টারনেট লাগে; সংযোগ ফিরলে আবার চাপুন।"; return; }
       var nurseIds = nurseChecks.values(), familyIds = familyChecks.values();
       var names = {};
       nurseIds.forEach(function (id) { var u = userById(id); names[id] = u ? (u.name || "") : ""; });
@@ -449,6 +460,7 @@
       var ref = isNew ? db.collection("patients").doc() : db.collection("patients").doc(patient.id);
       var batch = db.batch();
       var newPhone = AJ.asciiDigits(f.phone.value.trim());
+      if (locRead) { if (locRead.loc) data.loc = locRead.loc; else if (!isNew) data.loc = FV.delete(); }
       if (isNew) { data.createdAt = AJ.now(); data.createdBy = me.uid; batch.set(ref, data); }
       else { data.phone = FV.delete(); batch.update(ref, data); } // পুরোনো নম্বরের ঘর মূল ডকুমেন্ট থেকে সরে যায়
       // নম্বর থাকে গোপন অংশে, একই ব্যাচে
@@ -535,7 +547,12 @@
           });
         }, function (err) { AJ.clear(visitList).appendChild(h("div", { class: "warn-box", text: AJ.errText(err) })); });
     }
-    var extraStop = null;
+    var extraStop = null, locStop = null;
+    if (!isNew && window.AJLOC) {
+      // নার্স কত দূরে (নার্স "রওনা দিলাম" চাপলে): ফর্মের উপরে দেখায়
+      var dist = window.AJLOC.distanceBox(patient.id, patient, { admin: true });
+      body.insertBefore(dist.el, form); locStop = dist.stop;
+    }
     if (!isNew && AJA.patientExtras) extraStop = AJA.patientExtras(patient, body);
     if (!isNew) {
       var delMsg = h("div", { class: "msg err" });
@@ -559,6 +576,11 @@
         ["visits", "meds", "doses", "tests", "billing", "private"].reduce(function (pr, name) {
           return pr.then(function () { return wipeSub(name); });
         }, Promise.resolve()).then(function () {
+          // বাড়তি অংশ (নার্সের চলতি অবস্থান, বিকাশের দাবি): নিয়ম এখনো চালু না থাকলে ব্যর্থ হলেও রোগী মোছা আটকায় না
+          var extra = ((window.AJ_BACKUP && window.AJ_BACKUP.sub) || []).map(function (name) { return function () { return wipeSub(name); }; })
+            .concat((AJA.deleteHooks || []).map(function (f) { return function () { return f(patient); }; }));
+          return extra.reduce(function (pr, f) { return pr.then(f).catch(function () { /* ignore */ }); }, Promise.resolve());
+        }).then(function () {
           var b = db.batch();
           var linked = {};
           (patient.nurseIds || []).concat(patient.familyIds || []).forEach(function (uid) { linked[uid] = true; });
@@ -578,7 +600,7 @@
       body.appendChild(delBtn);
       body.appendChild(delMsg);
     }
-    AJ.openSheet(isNew ? "নতুন রোগী ভর্তি" : "রোগী: " + (patient.name || "") + (patient.patientNo ? " (" + patient.patientNo + ")" : ""), body, function () { if (unsub) unsub(); if (extraStop) extraStop(); });
+    AJ.openSheet(isNew ? "নতুন রোগী ভর্তি" : "রোগী: " + (patient.name || "") + (patient.patientNo ? " (" + patient.patientNo + ")" : ""), body, function () { if (unsub) unsub(); if (extraStop) extraStop(); if (locStop) locStop(); });
   }
 
   // ================= ব্যবহারকারী =================

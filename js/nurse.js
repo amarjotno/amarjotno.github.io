@@ -9,6 +9,7 @@
     me = user; profile = p; db = AJ.db;
     bindTabs();
     mountProfile();
+    if (window.AJLOC) window.AJLOC.cleanupStale(); // আগেরবার পাতা বন্ধ হয়ে গিয়ে পড়ে থাকা অবস্থান মুছে ফেলা
     // নিয়ম অনুযায়ী শুধু সেই রোগী আসে যার nurseIds-এ এই নার্স আছে
     db.collection("patients").where("nurseIds", "array-contains", me.uid).onSnapshot(function (snap) {
       patients = snap.docs.map(function (d) { var x = d.data(); x.id = d.id; return x; });
@@ -153,7 +154,14 @@
         d.nurseName = profile.name || "";
         d.createdAt = AJ.now();
         d.createdBy = me.uid;
-        return visits.add(d).then(function (r) { if (AJ.log) AJ.log("visit-add", p.id, d.service); return r; });
+        var w = visits.add(d).then(function (r) { if (AJ.log) AJ.log("visit-add", p.id, d.service); return r; });
+        // ইন্টারনেট না থাকলে লেখাটি এই ফোনে জমা থাকে এবং সংযোগ ফিরলে নিজে থেকে সার্ভারে যায়; ততক্ষণ ফর্ম আটকে থাকে না
+        if (AJ.offline && AJ.offline() && AJ.canQueue && AJ.canQueue()) {
+          w.catch(function (err) { AJ.toast("একটি ভিজিট সার্ভারে জমা হয়নি: " + AJ.errText(err), true); });
+          AJ.toast("ইন্টারনেট নেই। ভিজিটটি এই ফোনে রাখা হয়েছে; সংযোগ ফিরলে নিজে থেকে জমা হবে।");
+          return Promise.resolve();
+        }
+        return w;
       }
     });
     var chart = AJ.vitalsMount ? AJ.vitalsMount() : null; // রক্তচাপ ও সুগারের গ্রাফ
@@ -172,11 +180,19 @@
       h("hr", { class: "sep" }), meds.el,
       h("hr", { class: "sep" }), tests.el);
     if (window.AJ.attendanceBox) body.insertBefore(AJ.attendanceBox(p, me, profile), body.children[2]);
-    var unsub = visits.orderBy("visitAt", "desc").limit(50).onSnapshot(function (snap) {
+    if (window.AJLOC) body.insertBefore(window.AJLOC.nurseBox(p), body.children[2]); // পথ ও "রওনা দিলাম" (হাজিরার উপরে)
+    if (AJ.call) body.insertBefore(AJ.call.patientBox(p), body.children[2]); // রোগীর পরিবার / অফিসের সাথে ভিডিও কল
+    // includeMetadataChanges: জমার অপেক্ষায় থাকা লেখা সার্ভারে পৌঁছালে চিহ্নটি নিজে থেকে সরে যায়
+    var unsub = visits.orderBy("visitAt", "desc").limit(50).onSnapshot({ includeMetadataChanges: true }, function (snap) {
       AJ.clear(visitList);
       if (chart) chart.update(snap.docs.map(function (d) { return d.data(); }));
       if (snap.empty) { visitList.appendChild(h("div", { class: "empty", text: "এখনো কোনো ভিজিট লেখা হয়নি।" })); return; }
-      snap.docs.forEach(function (d) { visitList.appendChild(AJ.visitCard(d.data())); });
+      snap.docs.forEach(function (d) {
+        var waiting = d.metadata && d.metadata.hasPendingWrites;
+        var card = AJ.visitCard(d.data({ serverTimestamps: "estimate" }));
+        if (waiting) card.insertBefore(h("div", { class: "badge warn pending-sync", text: "জমার অপেক্ষায় (ইন্টারনেট ফিরলে সার্ভারে যাবে)" }), card.firstChild);
+        visitList.appendChild(card);
+      });
     }, function (err) {
       AJ.clear(visitList).appendChild(h("div", { class: "warn-box", text: AJ.errText(err) }));
     });

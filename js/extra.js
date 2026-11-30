@@ -12,6 +12,9 @@
     "med-add": "ওষুধ যোগ", "test-add": "পরীক্ষার রিপোর্ট যোগ", "delete": "রেকর্ড মোছা", "phone-migrate": "পুরোনো নম্বর সরানো",
     "booking-status": "বুকিংয়ের অবস্থা বদল", "booking-delete": "বুকিং মোছা", "booking-note": "ট্র্যাকিং বার্তা বদল", "track-backfill": "পুরোনো বুকিংয়ের ট্র্যাকিং তৈরি",
     "tip-save": "স্বাস্থ্য টিপস সংরক্ষণ", "tip-delete": "স্বাস্থ্য টিপস মোছা", "backup": "সব তথ্যের ব্যাকআপ ডাউনলোড",
+    "loc-share-start": "লোকেশন শেয়ার শুরু", "loc-share-stop": "লোকেশন শেয়ার বন্ধ",
+    "bkash-claim": "বিকাশ পেমেন্টের তথ্য জমা", "bkash-accept": "বিকাশ পেমেন্ট গ্রহণ", "bkash-reject": "বিকাশ পেমেন্ট বাতিল",
+    "bkash-delete": "বিকাশের দাবি মোছা", "bkash-settings": "বিকাশ সেটিংস বদল",
     "duty-start": "ডিউটি শুরু", "duty-end": "ডিউটি শেষ", "feedback": "মতামত দেওয়া", "export": "ডেটা ডাউনলোড"
   };
   AJ.setMsg = function (el, text, ok) { el.className = "msg " + (ok ? "ok" : "err"); el.textContent = text; };
@@ -57,23 +60,34 @@
     var label = (p.name || "") + (p.patientNo ? " (" + p.patientNo + ")" : "");
     var box = h("div", { class: "card" }), busy = false;
     function fail(err) { busy = false; AJ.toast(AJ.errText(err)); load(); }
+    // হাজিরার সময় সার্ভারের ঘড়ি থেকে বসে, তাই ইন্টারনেট ছাড়া লেখা হয় না (জমিয়ে রাখলে ভুল সময় বসত)
+    function noNet() {
+      if (!(AJ.offline && AJ.offline())) return false;
+      AJ.toast("ইন্টারনেট নেই। হাজিরার সময় সার্ভারের ঘড়ি থেকে বসে, তাই সংযোগ ফিরলে আবার চাপুন।", true);
+      return true;
+    }
+    // ডিউটি শুরু বা শেষ করলে "রওনা দিলাম" লোকেশন শেয়ার নিজে থেকে বন্ধ হয়
+    function stopShare() {
+      var L = window.AJLOC;
+      if (L && L.share && L.share.pid === p.id) L.share.stop("ডিউটির হাজিরা লেখা হয়েছে, তাই লোকেশন শেয়ার বন্ধ করা হয়েছে।");
+    }
     function draw(open) {
       AJ.clear(box);
       box.appendChild(h("h3", { class: "sub", text: "ডিউটির হাজিরা" }));
       if (open) {
         box.appendChild(h("p", { class: "small", text: "ডিউটি শুরু হয়েছে: " + AJ.fmt(open.startAt) }));
         box.appendChild(h("button", { class: "btn btn-danger btn-block", type: "button", text: "ডিউটি শেষ", onclick: function () {
-          if (busy) return; busy = true;
+          if (busy || noNet()) return; busy = true;
           col.doc(open.id).update({ endAt: FV.serverTimestamp() }).then(function () {
-            busy = false; AJ.toast("ডিউটি শেষ লেখা হয়েছে।"); AJ.log("duty-end", p.id, label); load();
+            busy = false; AJ.toast("ডিউটি শেষ লেখা হয়েছে।"); stopShare(); AJ.log("duty-end", p.id, label); load();
           }).catch(fail);
         } }));
       } else {
         box.appendChild(h("button", { class: "btn btn-main btn-block", type: "button", text: "ডিউটি শুরু", onclick: function () {
-          if (busy) return; busy = true;
+          if (busy || noNet()) return; busy = true;
           col.add({ nurseId: user.uid, nurseName: String(profile.name || "").slice(0, 80), patientId: p.id, patientLabel: label.slice(0, 120),
             startAt: FV.serverTimestamp(), endAt: null }).then(function () {
-            busy = false; AJ.toast("ডিউটি শুরু লেখা হয়েছে।"); AJ.log("duty-start", p.id, label); load();
+            busy = false; AJ.toast("ডিউটি শুরু লেখা হয়েছে।"); stopShare(); AJ.log("duty-start", p.id, label); load();
           }).catch(fail);
         } }));
       }

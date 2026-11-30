@@ -26,6 +26,7 @@
     $("homeForm").addEventListener("submit", saveHome);
     $("hmPhotoFile").addEventListener("change", pickPhoto);
     $("hmPhotoClear").addEventListener("click", function () { photo = ""; showPhoto(); });
+    heroInit();
     $("chatOn").addEventListener("change", saveChatSwitch);
     $("qaNewBtn").addEventListener("click", function () { qaSheet(null); });
     $("qaSeedBtn").addEventListener("click", function () { seedQa(this); });
@@ -67,6 +68,84 @@
     return db.collection("site").doc("home").set(data).then(function () { home = homeData(next); home._exists = true; return home; });
   }
 
+  // ================= হোম পেজের বড় ছবি (site/hero) =================
+  // ব্রাউজারেই ছোট করা JPEG; সর্বোচ্চ ৩,০০,০০০ অক্ষর (নিয়মে সীমা ৪,০০,০০০)। ডকুমেন্ট না থাকলে মূল পেজ নিজের ছবিটিই দেখায়।
+  var HERO_MAX = 300000, heroNew = "", heroSaved = "";
+  var HERO_RE = /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/;
+  if (AJ.LOG_ACTIONS) { AJ.LOG_ACTIONS["hero-save"] = "হোম পেজের বড় ছবি বদল"; AJ.LOG_ACTIONS["hero-reset"] = "হোম পেজের বড় ছবি মূল ছবিতে ফেরানো"; }
+  (function () { var BK = (window.AJ_BACKUP = window.AJ_BACKUP || { top: [], site: [], sub: [] }); if (BK.site.indexOf("hero") < 0) BK.site.push("hero"); })();
+  function heroOk(v) { return typeof v === "string" && v.length > 100 && v.length <= HERO_MAX && HERO_RE.test(v); }
+  function heroShow() {
+    var box = AJ.clear($("heroPrev")), src = heroNew || heroSaved;
+    if (heroOk(src)) { var im = document.createElement("img"); im.alt = "হোম পেজের বড় ছবি"; im.src = src; box.appendChild(im); }
+    else box.appendChild(h("span", { class: "muted", text: "এখন সাইটের মূল ছবিটি দেখানো হচ্ছে।" }));
+    $("heroSave").disabled = !heroNew;
+    $("heroReset").classList.toggle("hidden", !heroSaved);
+  }
+  function heroShrink(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file || !/^image\//.test(file.type || "")) { reject(new Error("type")); return; }
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        try {
+          var W = im.naturalWidth, H = im.naturalHeight;
+          if (!W || !H || W < 300 || H < 300) { URL.revokeObjectURL(url); reject(new Error("small")); return; }
+          var sizes = [1000, 800, 640], qs = [0.8, 0.7, 0.6, 0.5], out = "";
+          for (var i = 0; i < sizes.length && !out; i++) {
+            var k = Math.min(1, sizes[i] / W, (sizes[i] * 1.4) / H);
+            var c = document.createElement("canvas"); c.width = Math.round(W * k); c.height = Math.round(H * k);
+            var g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+            for (var j = 0; j < qs.length; j++) { var d = c.toDataURL("image/jpeg", qs[j]); if (heroOk(d)) { out = d; break; } }
+          }
+          URL.revokeObjectURL(url);
+          if (out) resolve(out); else reject(new Error("toobig"));
+        } catch (e) { URL.revokeObjectURL(url); reject(e); }
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); reject(new Error("load")); };
+      im.src = url;
+    });
+  }
+  function heroInit() {
+    if (!$("heroFile")) return;
+    var msg = $("heroMsg");
+    $("heroFile").addEventListener("change", function () {
+      var f = this.files && this.files[0], self = this;
+      if (!f) return;
+      msg.className = "msg"; msg.textContent = "ছবি ছোট করা হচ্ছে…";
+      heroShrink(f).then(function (d) { heroNew = d; msg.className = "msg ok"; msg.textContent = "ছবি তৈরি। \"এই ছবি সংরক্ষণ করুন\" চাপলে মূল পেজে বসবে।"; heroShow(); })
+        .catch(function (e) { msg.className = "msg err"; msg.textContent = e && e.message === "small" ? "ছবিটি খুব ছোট। অন্তত ৩০০ পিক্সেল চওড়া ও লম্বা একটি ছবি দিন।" : "ছবিটি নেওয়া যায়নি। অন্য একটি ছবি (JPG বা PNG) দিয়ে চেষ্টা করুন।"; })
+        .then(function () { self.value = ""; });
+    });
+    $("heroSave").addEventListener("click", function () {
+      if (!heroOk(heroNew)) return;
+      if (AJ.offline && AJ.offline()) { msg.className = "msg err"; msg.textContent = "ইন্টারনেট নেই। সংযোগ ফিরলে আবার চাপুন।"; return; }
+      var b = this; b.disabled = true; msg.className = "msg"; msg.textContent = "সংরক্ষণ হচ্ছে…";
+      db.collection("site").doc("hero").set({ photo: heroNew, updatedAt: AJ.now(), updatedBy: me.uid }).then(function () {
+        heroSaved = heroNew; heroNew = ""; heroShow();
+        if (AJ.log) AJ.log("hero-save", "", "");
+        msg.className = "msg ok"; msg.textContent = "সংরক্ষণ হয়েছে। মূল পেজ নতুন করে খুললে নতুন ছবি দেখাবে।";
+      }).catch(function (err) { b.disabled = false; msg.className = "msg err"; msg.textContent = AJ.errText(err); });
+    });
+    $("heroReset").addEventListener("click", function () {
+      if (!window.confirm("হোম পেজে আবার সাইটের মূল ছবিটি দেখানো হবে। নিশ্চিত?")) return;
+      db.collection("site").doc("hero").delete().then(function () {
+        heroSaved = ""; heroNew = ""; heroShow();
+        if (AJ.log) AJ.log("hero-reset", "", "");
+        msg.className = "msg ok"; msg.textContent = "মূল ছবিতে ফেরানো হয়েছে।";
+      }).catch(function (err) { msg.className = "msg err"; msg.textContent = AJ.errText(err); });
+    });
+    heroShow();
+  }
+  var heroLoaded = false;
+  function heroLoad() {
+    if (heroLoaded || !$("heroFile")) return;
+    heroLoaded = true;
+    db.collection("site").doc("hero").get().then(function (d) {
+      var v = d.exists ? d.data() : null;
+      heroSaved = v && heroOk(v.photo) ? v.photo : ""; heroShow();
+    }).catch(function () { heroLoaded = false; });
+  }
+
   // ================= হোম পেজ ট্যাব =================
   function showPhoto() {
     var box = AJ.clear($("hmPhotoPrev"));
@@ -90,6 +169,7 @@
     photo = d.ownerPhoto || ""; showPhoto();
   }
   function startHome() {
+    heroLoad();
     if (homeStarted) return;
     homeStarted = true;
     var msg = $("homeMsg");

@@ -9,6 +9,7 @@
   A.ready.push(function () {
     db = A.db; me = A.me; profile = A.profile; FV = A.FV;
     A.patientExtras = patientExtras;
+    A.takePayment = takePayment; A.refreshSummary = refreshSummary; A.billSum = billSum;
     A.tabHooks.dashboard = loadDashboard;
     A.tabHooks.roster = startRoster;
     A.dataHooks.push(renderDashboard);
@@ -97,6 +98,53 @@
   }
 
   // ================= রোগীর পাতার বাড়তি অংশ =================
+  // ---- টাকা জমা: একটিই পথ। হাতে নেওয়া জমা ও বিকাশের দাবি গ্রহণ, দুটোই এখান দিয়ে যায়। ----
+  // বিলের সারি থেকে মোট/জমা/বাকি ও রিসিটের তালিকা (পরিবার এই সারাংশই দেখে)
+  function billSum(rows) {
+    var total = 0, paid = 0, receipts = [];
+    rows.forEach(function (r) {
+      if (r.type === "payment") { paid += Number(r.amount) || 0; receipts.push({ no: r.receiptNo || "", date: r.date || "", amount: Number(r.amount) || 0, method: r.method || "" }); }
+      else total += Number(r.amount) || 0;
+    });
+    return { total: total, paid: paid, due: Math.round((total - paid) * 100) / 100, receipts: receipts.slice(0, 300) };
+  }
+  // রোগীর পাতা খোলা না থাকলেও পরিবারের সারাংশ হালনাগাদ করে (খোলা থাকলে সেখানকার শ্রোতাও একই মান লেখে)
+  function refreshSummary(pid) {
+    return db.collection("patients").doc(pid).collection("billing").get().then(function (snap) {
+      var rows = snap.docs.map(function (d) { return d.data(); });
+      rows.sort(function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")); });
+      var sum = billSum(rows);
+      S.summaries[pid] = sum;
+      return db.collection("patients").doc(pid).collection("private").doc("billSummary")
+        .set({ total: sum.total, paid: sum.paid, due: sum.due, receipts: sum.receipts, updatedAt: AJ.now() });
+    });
+  }
+  // রিসিট নম্বর ও জমার লেখা একই লেনদেনে হয়, তাই একই নম্বর দুবার বসে না।
+  // claimRef দিলে (বিকাশের দাবি) একই লেনদেনে দাবিটি "pending" আছে কি না দেখা হয় ও "accepted" করা হয়:
+  // তাই একই দাবি দুবার গ্রহণ করলেও দুটি জমা তৈরি হয় না।
+  function takePayment(pid, o, claimRef) {
+    var bref = db.collection("patients").doc(pid).collection("billing");
+    var cref = db.collection("meta").doc("counters"), nref = bref.doc(), no = "";
+    return db.runTransaction(function (tx) {
+      return Promise.all([tx.get(cref), claimRef ? tx.get(claimRef) : null]).then(function (r) {
+        var snap = r[0], claim = r[1];
+        if (claimRef && (!claim.exists || claim.data().status !== "pending")) {
+          var e = new Error("claim already decided"); e.code = "aj/claim-done"; throw e;
+        }
+        var n = (snap.exists ? Number(snap.data().receipt) || 0 : 0) + 1;
+        no = "MR-" + ("000" + n).slice(-4);
+        if (n > 9999) no = "MR-" + n;
+        tx.set(cref, { receipt: n }, { merge: true });
+        tx.set(nref, { type: "payment", amount: o.amount, date: o.date || AJ.today(), method: o.method, note: o.note || "",
+          receiptNo: no, createdAt: AJ.now(), createdBy: me.uid });
+        if (claimRef) tx.update(claimRef, { status: "accepted", decidedAt: AJ.now(), decidedBy: me.uid, receiptNo: no, billingId: nref.id });
+      });
+    }).then(function () {
+      if (AJ.log) AJ.log("payment", pid, no + " " + o.amount);
+      return refreshSummary(pid).catch(function () { /* সারাংশ পরে রোগীর পাতা খুললে ঠিক হয় */ }).then(function () { return no; });
+    });
+  }
+
   function patientExtras(patient, body) {
     var stops = [];
     var pid = patient.id;
@@ -142,21 +190,11 @@
       e.preventDefault(); pMsg.textContent = "";
       var amt = AJ.num(pAmt.value);
       if (!amt) { pMsg.textContent = "টাকার পরিমাণ দিন।"; return; }
+      // রিসিট নম্বর সার্ভারের কাউন্টার থেকে আসে, তাই ইন্টারনেট ছাড়া জমা নেওয়া যায় না
+      if (AJ.offline && AJ.offline()) { pMsg.textContent = "ইন্টারনেট নেই। রিসিট নম্বর বসাতে ইন্টারনেট লাগে; সংযোগ ফিরলে আবার চাপুন।"; return; }
       pBtn.disabled = true;
-      var cref = db.collection("meta").doc("counters"), nref = bref.doc(), no = "";
-      // রিসিট নম্বর ও জমার লেখা একই লেনদেনে হয়, তাই একই নম্বর দুবার বসে না
-      db.runTransaction(function (tx) {
-        return tx.get(cref).then(function (snap) {
-          var n = (snap.exists ? Number(snap.data().receipt) || 0 : 0) + 1;
-          no = "MR-" + ("000" + n).slice(-4);
-          if (n > 9999) no = "MR-" + n;
-          tx.set(cref, { receipt: n }, { merge: true });
-          tx.set(nref, { type: "payment", amount: amt, date: pDate.value || AJ.today(), method: pMethod.value, note: pNote.value.trim(),
-            receiptNo: no, createdAt: AJ.now(), createdBy: me.uid });
-        });
-      }).then(function () {
+      takePayment(pid, { amount: amt, date: pDate.value || AJ.today(), method: pMethod.value, note: pNote.value.trim() }, null).then(function (no) {
         pAmt.value = ""; pNote.value = ""; AJ.toast("জমা হয়েছে। রিসিট: " + no);
-        if (AJ.log) AJ.log("payment", pid, no + " " + amt);
       }).catch(function (err) { pMsg.textContent = AJ.errText(err); }).then(function () { pBtn.disabled = false; });
     });
     body.appendChild(sumBox); body.appendChild(itemForm); body.appendChild(payForm); body.appendChild(list);
@@ -165,12 +203,7 @@
     stops.push(bref.onSnapshot(function (snap) {
       var rows = snap.docs.map(function (d) { var x = d.data(); x.id = d.id; return x; });
       rows.sort(function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")); });
-      var total = 0, paid = 0, receipts = [];
-      rows.forEach(function (r) {
-        if (r.type === "payment") { paid += Number(r.amount) || 0; receipts.push({ no: r.receiptNo || "", date: r.date || "", amount: Number(r.amount) || 0, method: r.method || "" }); }
-        else total += Number(r.amount) || 0;
-      });
-      var sum = { total: total, paid: paid, due: Math.round((total - paid) * 100) / 100, receipts: receipts.slice(0, 300) };
+      var sum = billSum(rows);
       AJ.clear(sumBox);
       sumBox.appendChild(AJ.row("মোট বিল", AJ.money(sum.total)));
       sumBox.appendChild(AJ.row("জমা", AJ.money(sum.paid)));

@@ -61,8 +61,11 @@
     var ro = { canAdd: false, canTick: false, canDelete: false };
     var sec = h("section", {},
       prof,
+      window.AJLOC ? window.AJLOC.distanceBox(id, p).el : null, // নার্স কত দূরে (নার্স "রওনা দিলাম" চাপলে)
+      AJ.call ? AJ.call.patientBox(Object.assign({ id: id }, p)) : null, // নার্স / অফিসের সাথে ভিডিও কল
       h("h3", { class: "sub", style: "margin-top:16px", text: "বিল ও পেমেন্ট" }),
       AJ.billSummaryBox(id),
+      AJ.bkashBox ? AJ.bkashBox(id, p) : null, // বিকাশে টাকা পাঠিয়ে তথ্য জমা (শুধু দাবি; অফিস গ্রহণ করলে রিসিট হয়)
       h("h3", { class: "sub", style: "margin-top:16px", text: "সেবার ইতিহাস (নতুন থেকে পুরোনো)" }),
       chart ? chart.el : null,
       list, status, h("div", { style: "margin-top:12px" }, more),

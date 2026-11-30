@@ -17,12 +17,24 @@
     if (!firebase.apps.length) firebase.initializeApp(AJ.config);
     AJ.auth = firebase.auth();
     AJ.db = firebase.firestore();
+    // অফলাইনে আগের তথ্য দেখানো ও লেখা জমিয়ে রাখা (js/offline.js থাকলে তবেই; অন্য কিছু করার আগে চালু করতে হয়)
+    if (window.AJ_OFFLINE && window.AJ_OFFLINE.persist) window.AJ_OFFLINE.persist(AJ.db);
     try { AJ.auth.languageCode = "bn"; } catch (e) { /* ইমেইলের ভাষা বসানো না গেলে ডিফল্ট ভাষায় যাবে */ }
     return true;
   };
   // নার্স ও রোগীর পরিবারের জন্য ইমেইল যাচাই বাধ্যতামূলক; অ্যাডমিনের জন্য কখনো নয়।
   AJ.needsVerify = function (role) { return role === "nurse" || role === "family"; };
   AJ.now = function () { return firebase.firestore.FieldValue.serverTimestamp(); };
+  // ইন্টারনেট নেই কি না (js/offline.js না থাকলে সবসময় "আছে" ধরা হয়, অর্থাৎ আগের মতোই চলে)
+  AJ.offline = function () { return !!(window.AJ_OFFLINE && window.AJ_OFFLINE.isOffline && window.AJ_OFFLINE.isOffline()); };
+  // লেখা এই ফোনে নিরাপদে জমা থাকবে কি না (অফলাইন সংরক্ষণ চালু হয়েছে)
+  AJ.canQueue = function () { return !!(window.AJ_OFFLINE && window.AJ_OFFLINE.persistOk === true); };
+  // লগআউট: এই ফোনে জমা থাকা রোগীর তথ্য মুছে তারপর বের হয়
+  AJ.signOutClean = function () {
+    var out = function () { return AJ.auth.signOut(); };
+    if (window.AJ_OFFLINE && window.AJ_OFFLINE.wipe) return out().then(function () { return window.AJ_OFFLINE.wipe(AJ.db); });
+    return out();
+  };
 
   // ---------- DOM সহায়ক (সব লেখা textContent দিয়ে বসে, innerHTML নয়) ----------
   AJ.h = function (tag, props) {
@@ -144,12 +156,14 @@
     AJ.auth.onAuthStateChanged(function (user) {
       if (!user) { window.location.replace("login.html"); return; }
       if (started) return;
+      // এই ফোনে আগে অন্য কেউ লগইন করে থাকলে তার জমা থাকা তথ্য আগে মুছে পাতা নতুন করে খোলা হয়
+      if (window.AJ_OFFLINE && window.AJ_OFFLINE.sameUser && !window.AJ_OFFLINE.sameUser(user.uid, AJ.db)) return;
       AJ.db.collection("users").doc(user.uid).get().then(function (snap) {
         var p = snap.exists ? snap.data() : null;
         // প্রোফাইল নেই (আবেদন অসম্পূর্ণ) বা অনুমোদনের অপেক্ষায়: লগআউট না করে লগইন পাতায়, সেখানে অবস্থা দেখানো হয়
         if (!p || (p.active !== true && p.status === "pending")) { window.location.replace("login.html"); return; }
         if (p.active !== true || !AJ.ROLE_LABEL[p.role]) {
-          return AJ.auth.signOut().then(function () { window.location.replace("login.html?e=noaccess"); });
+          return AJ.signOutClean().then(function () { window.location.replace("login.html?e=noaccess"); });
         }
         // ইমেইল যাচাই হয়নি (নার্স/পরিবার): লগইন পাতায়, সেখানে যাচাইয়ের লিংক পাঠানোর ব্যবস্থা আছে। অ্যাডমিন বাদ।
         if (AJ.needsVerify(p.role) && user.emailVerified !== true) { window.location.replace("login.html"); return; }
@@ -170,7 +184,15 @@
   };
 
   AJ.logout = function () {
-    AJ.auth.signOut().then(function () { window.location.replace("login.html"); });
+    var go = function () { window.location.replace("login.html"); };
+    var run = function () { AJ.signOutClean().then(go, go); };
+    // জমা না হওয়া লেখা থাকলে আগে জানানো হয়: লগআউট করলে সেগুলো মুছে যায়
+    if (window.AJ_OFFLINE && window.AJ_OFFLINE.pendingWrites) {
+      window.AJ_OFFLINE.pendingWrites(AJ.db).then(function (pending) {
+        if (pending && !window.confirm("কিছু লেখা এখনো সার্ভারে জমা হয়নি (ইন্টারনেট ছিল না)। এখন লগআউট করলে সেগুলো মুছে যাবে।\n\nইন্টারনেট চালু করে একটু অপেক্ষা করা ভালো। তবুও লগআউট করবেন?")) return;
+        run();
+      });
+    } else run();
   };
 
   // উপরের বার: নাম, পাসওয়ার্ড বদল, লগআউট

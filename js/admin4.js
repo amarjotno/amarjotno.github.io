@@ -116,11 +116,14 @@
   var SUB = ["private", "visits", "meds", "doses", "tests", "billing"];
   // সব সংগ্রহ পড়ে একটি অবজেক্ট বানায়। কোনো অংশ পড়া না গেলে failed তালিকায় নাম থাকে, বাকিটা তবু আসে।
   function collectBackup(onStep) {
+    // বাড়তি ফাইল (js/loc.js, js/pay.js) নিজেদের নতুন সংগ্রহের নাম এখানে যোগ করে
+    var X = window.AJ_BACKUP || {};
+    var TOP2 = TOP.concat(X.top || []), SITE2 = SITE_DOCS.concat(X.site || []), SUB2 = SUB.concat(X.sub || []);
     var out = { app: "amar-jotno", kind: "full-backup", version: 1, createdAt: new Date().toISOString(),
       note: "এই ফাইলে রোগীর ব্যক্তিগত তথ্য আছে। গোপন রাখুন।", collections: {}, patients: {}, failed: [] };
     var count = 0;
     function step(n) { count += n; if (onStep) onStep(count); }
-    var chain = TOP.reduce(function (pr, name) {
+    var chain = TOP2.reduce(function (pr, name) {
       return pr.then(function () {
         return db.collection(name).get().then(function (snap) { out.collections[name] = docsOf(snap); step(snap.docs.length); })
           .catch(function () { out.failed.push(name); });
@@ -128,7 +131,7 @@
     }, Promise.resolve());
     chain = chain.then(function () {
       out.collections.site = {};
-      return SITE_DOCS.reduce(function (pr, id) {
+      return SITE2.reduce(function (pr, id) {
         return pr.then(function () {
           return db.collection("site").doc(id).get().then(function (snap) { if (snap.exists) { out.collections.site[id] = plain(snap.data()); step(1); } })
             .catch(function () { out.failed.push("site/" + id); });
@@ -143,7 +146,7 @@
         function worker() {
           var d = queue.shift();
           if (!d) return Promise.resolve();
-          return SUB.reduce(function (pr, name) {
+          return SUB2.reduce(function (pr, name) {
             return pr.then(function () {
               return db.collection("patients").doc(d.id).collection(name).get().then(function (s) { out.patients[d.id].sub[name] = docsOf(s); step(s.docs.length); })
                 .catch(function () { out.failed.push("patients/" + d.id + "/" + name); });
