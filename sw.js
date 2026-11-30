@@ -18,7 +18,7 @@ var AUTO_APPLY_MS = 24 * 60 * 60 * 1000;
 var SHELL = [
   "index.html", "login.html", "signup.html", "admin.html", "nurse.html", "family.html", "track.html", "print.html",
   "css/app.css", "img/logo.jpg", "img/hero.jpg", "img/icon-192.png", "manifest.webmanifest",
-  "js/firebase-config.js", "js/common.js", "js/care.js", "js/extra.js", "js/chart.js", "js/loc.js", "js/pay.js", "js/call.js", "js/offline.js",
+  "js/firebase-config.js", "js/common.js", "js/care.js", "js/extra.js", "js/chart.js", "js/loc.js", "js/pay.js", "js/call.js", "js/tix.js", "js/push.js", "js/offline.js",
   "js/login.js", "js/signup.js", "js/nurse.js", "js/family.js", "js/track.js", "js/print.js",
   "js/admin.js", "js/admin2.js", "js/admin3.js", "js/admin4.js", "js/admin5.js"
 ];
